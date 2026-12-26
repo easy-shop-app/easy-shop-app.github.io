@@ -19,7 +19,7 @@
 
 - `index.html` — 소개 페이지 (무료 체험 3종 링크·가격 예시·FAQ·문의 문구 복사)
 - `market-calc/` — 시장말 계산기 PWA (`index.html`, `manifest.webmanifest`, `sw.js`, 아이콘)
-- `ledger/` — 의성상회 거래 장부 PWA (`index.html`, `manifest.webmanifest`, `sw.js`, 아이콘)
+- `ledger/` — 말로 쓰는 거래 장부 PWA (`index.html`, `manifest.webmanifest`, `sw.js`, 아이콘)
 - `ac-tax/` — 에어컨 간이세무 도우미 PWA (`index.html`, `manifest.webmanifest`, `sw.js`, 아이콘)
 
 각 앱은 폴더별로 서비스 워커 범위(`/market-calc/`, `/ledger/`, `/ac-tax/`)와 오프라인 캐시를 따로 가집니다.

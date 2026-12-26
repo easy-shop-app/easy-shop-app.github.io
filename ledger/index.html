@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#172554" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="의성상회 장부">
+<meta name="apple-mobile-web-app-title" content="거래 장부">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>의성상회 거래 장부</title>
+<title>말로 쓰는 거래 장부</title>
 <style>
 :root {
   color-scheme: light;
@@ -605,7 +605,7 @@ input[type="date"].field::-webkit-calendar-picker-indicator { opacity: .6; }
 </svg>
 <div class="app">
   <header class="topbar">
-    <div class="brand" id="brand">의성상회 거래 장부</div>
+    <div class="brand" id="brand">말로 쓰는 거래 장부</div>
     <div class="monthbar" id="monthbar"></div>
     <div class="quickbar" role="search" aria-label="말로 업체 등록·거래 입력·매출 찾기">
       <button type="button" class="qv-big" data-act="voiceFindQuick" aria-label="말로 하기 — 업체 등록·거래 입력·매출 찾기" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-mic"></use></svg><span class="v-label" data-idle="말로 하기">말로 하기</span></button>
@@ -630,8 +630,8 @@ input[type="date"].field::-webkit-calendar-picker-indicator { opacity: .6; }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 /*==CORE-START==*/
-var APP_TITLE = '의성상회 거래 장부';
-var SHOP_NAME = APP_TITLE.replace(/\s*거래\s*장부$/, '');
+var APP_TITLE = '말로 쓰는 거래 장부';
+var SHOP_NAME = APP_TITLE;
 
 function pad2(n) { return String(n).padStart(2, '0'); }
 function won(n) { return Math.round(Number(n) || 0); }

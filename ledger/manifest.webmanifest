@@ -1,7 +1,7 @@
 {
-  "name": "의성상회 거래 장부",
-  "short_name": "의성상회 장부",
-  "description": "의성상회 거래 내역을 거래처·날짜별로 기록하고 정산하는 장부",
+  "name": "말로 쓰는 거래 장부",
+  "short_name": "거래 장부",
+  "description": "거래 내역을 거래처·날짜별로 기록하고 정산하는 장부",
   "start_url": "/ledger/",
   "scope": "/ledger/",
   "display": "standalone",
