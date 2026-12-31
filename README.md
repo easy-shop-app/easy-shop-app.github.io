@@ -14,6 +14,7 @@
 | 시장말 계산기 | https://easy-shop-app.github.io/market-calc/ |
 | 말로 쓰는 거래 장부 | https://easy-shop-app.github.io/ledger/ |
 | 에어컨 간이세무 도우미 | https://easy-shop-app.github.io/ac-tax/ |
+| 엄반장 에어컨 플러스 (대구·구미·경산 에어컨 출장 소개·견적) | https://easy-shop-app.github.io/eom-ac/ |
 
 ## 폴더 구성
 
@@ -21,5 +22,7 @@
 - `market-calc/` — 시장말 계산기 PWA (`index.html`, `manifest.webmanifest`, `sw.js`, 아이콘)
 - `ledger/` — 말로 쓰는 거래 장부 PWA (`index.html`, `manifest.webmanifest`, `sw.js`, 아이콘)
 - `ac-tax/` — 에어컨 간이세무 도우미 PWA (`index.html`, `manifest.webmanifest`, `sw.js`, 아이콘)
+- `eom-ac/` — 엄반장 에어컨 플러스 소개·견적 페이지 (`index.html`, `llms.txt`, `og-image.png`) — AI 검색·검색엔진 최적화(JSON-LD, FAQ, 평균 참고 기준가)
+- `robots.txt`, `sitemap.xml` — 검색·AI 크롤러 허용 및 전체 페이지 주소 안내
 
 각 앱은 폴더별로 서비스 워커 범위(`/market-calc/`, `/ledger/`, `/ac-tax/`)와 오프라인 캐시를 따로 가집니다.
