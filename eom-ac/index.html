@@ -401,8 +401,92 @@ table.addon tbody th{font-size:.95em}
 table.addon tbody td{text-align:left;padding-left:10px;color:var(--ink);font-weight:700;line-height:1.45}
 table.addon tbody td b{color:var(--blue-700)}
 
+/* ---------- 예상견적 계산기 ---------- */
+#calc{border:2px solid #8ecdf5;background:linear-gradient(180deg,#f2faff 0%,#ffffff 42%)}
+#calc .steps-fs{margin-top:20px}
+.steps-fs legend small{font-weight:600;color:var(--muted);font-size:.8em;margin-left:4px}
+.addon-box{margin-top:16px}
+.addon-box > .addon-legend{font-weight:900;color:var(--ink);font-size:1.02em;margin:0 0 8px}
+.addon-box > .addon-legend small{font-weight:600;color:var(--muted);font-size:.8em;margin-left:4px}
+.addon-off-note{
+  background:var(--sky-50);border:1px dashed #9bd4f5;border-radius:14px;padding:11px 13px;
+  font-size:15px;line-height:1.55;color:var(--body);font-weight:600;
+}
+.addon-off-note b{color:var(--blue-700)}
+.addon-off-note[hidden]{display:none}
+.addons{display:grid;gap:10px;margin-top:2px}
+.addons.is-off{opacity:.5}
+.addons.is-off .addon-row,.addons.is-off .addon-check{background:#f7fbff;border-color:var(--line)}
+.addons.is-off .qty-btn{opacity:.4}
+.addon-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 10px;min-height:62px;
+}
+.addon-info{display:flex;flex-direction:column;min-width:0;line-height:1.32}
+.addon-name{font-weight:900;color:var(--ink);font-size:1em}
+.addon-price{font-size:.78em;color:var(--muted);font-weight:700;text-wrap:balance}
+.qty{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.qty-btn{
+  width:46px;height:46px;border-radius:12px;border:2px solid var(--blue-600);background:#fff;color:var(--blue-700);
+  font-size:26px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit;display:grid;place-items:center;padding:0;
+}
+.qty-btn:active{transform:translateY(1px)}
+.qty-btn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.qty-btn:disabled{opacity:.35;border-color:var(--line);color:var(--muted);cursor:default}
+.qty-val{min-width:2.2em;text-align:center;font-weight:900;font-size:1.15em;color:var(--ink);font-variant-numeric:tabular-nums}
+.qty-unit{font-weight:800;color:var(--muted);margin-right:2px;font-size:.9em}
+.addon-check{
+  position:relative;display:flex;align-items:center;gap:10px;
+  background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:58px;cursor:pointer;
+}
+.addon-check input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.chk-box{
+  flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:2px solid var(--blue-600);
+  background:#fff;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;line-height:1;
+}
+.chk-box::after{content:"✓";opacity:0}
+.addon-check input:checked + .chk-box{background:var(--blue-700);border-color:var(--blue-700)}
+.addon-check input:checked + .chk-box::after{opacity:1}
+.addon-check input:focus-visible + .chk-box{outline:3px solid #f59e0b;outline-offset:2px}
+.addon-check input:disabled + .chk-box{border-color:var(--muted);background:#eef4f9}
+.addon-check.is-on{background:var(--sky-50);border-color:var(--blue-600)}
+.addon-note{
+  margin-top:10px;background:var(--sky-50);border:1px solid var(--line);border-radius:12px;
+  padding:9px 12px;font-size:14.5px;line-height:1.55;color:var(--body);font-weight:600;
+}
+.addon-note b{color:var(--blue-700)}
+.addon-note[hidden]{display:none}
+
+.calc-result{
+  margin-top:20px;border-radius:20px;padding:18px 16px;color:#fff;
+  background:
+    radial-gradient(420px 200px at 100% 0%, rgba(56,189,248,.35), transparent 70%),
+    linear-gradient(160deg,#0a2c54 0%,#0b5aa8 100%);
+  box-shadow:0 12px 28px rgba(9,40,77,.22);
+}
+.result-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:#bfe3fb;font-size:15px;line-height:1.4}
+.result-label .tag{font-size:12.5px;font-weight:800;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:2px 9px;color:#e6f6ff}
+.result-amount{margin-top:6px;font-weight:900;color:var(--gold);font-size:clamp(1.5rem,6.8vw,2.25rem);line-height:1.24;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+.result-amount.is-note{font-size:clamp(1.22rem,5.5vw,1.75rem);line-height:1.35}
+.result-sub{margin-top:8px;font-size:.92em;color:#e6f6ff;font-weight:700;line-height:1.5;white-space:pre-line}
+.result-sub[hidden]{display:none}
+.break-list{margin-top:14px;border-top:1px solid rgba(255,255,255,.24);padding-top:11px;display:grid;gap:7px}
+.break-list li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.92em;color:#e3f2ff;line-height:1.45}
+.break-list li .bk-name{min-width:0}
+.break-list li .bk-val{flex:0 0 auto;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.break-list li.bk-region .bk-val{color:var(--gold)}
+.break-list li.bk-total{border-top:1px dashed rgba(255,255,255,.34);margin-top:3px;padding-top:10px;font-weight:900;color:#fff;font-size:1em;display:block}
+.break-list li.bk-total .bk-name{display:block;font-size:.86em;color:#bfe3fb}
+.break-list li.bk-total .bk-val{display:block;text-align:right;margin-top:1px;font-size:1.1em;color:var(--gold);white-space:normal;word-break:keep-all}
+.result-disclaimer{margin-top:13px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:12px;padding:9px 11px;font-size:14.5px;line-height:1.5;color:#eaf7ff;font-weight:700}
+.result-disclaimer b{color:#fff}
+#resetBtn{margin-top:12px;width:100%;background:#fff;color:#0a3563;border:2px solid #fff;min-height:50px;padding:12px 16px}
+
 /* ---------- 문자 견적 만들기 ---------- */
 #quote{border:2px solid #8ecdf5;background:linear-gradient(180deg,#f2faff 0%,#ffffff 42%)}
+#quoteForm{display:block}
+.quote-from-calc{margin-top:12px;background:var(--sky-50);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:15px;line-height:1.55;font-weight:700;color:var(--ink)}
+.quote-from-calc b{color:var(--blue-700)}
 .steps-fs{border:0;padding:0;margin:18px 0 0;min-width:0}
 .steps-fs legend{font-weight:900;color:var(--ink);font-size:1.02em;padding:0;margin-bottom:8px}
 .pick-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -432,7 +516,7 @@ table.addon tbody td b{color:var(--blue-700)}
 #smsText{
   width:100%;margin-top:8px;font:inherit;font-size:1em;line-height:1.55;color:var(--ink);
   background:#fffdf3;border:2px dashed #e3b93c;border-radius:14px;padding:14px;
-  resize:vertical;min-height:196px;
+  resize:vertical;min-height:300px;
 }
 #smsText:focus{outline:3px solid #7dd3fc;outline-offset:1px}
 .quote-actions{display:grid;gap:10px;margin-top:12px}
@@ -536,6 +620,12 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
   .facts > div{grid-template-columns:74px 1fr;gap:8px}
   table.price th,table.price td{padding:9px 3px}
   .pick span{padding:8px 11px;font-size:.95em}
+  .addon-row{padding:7px 8px;gap:6px}
+  .qty-btn{width:40px;height:42px;font-size:23px}
+  .qty-val{min-width:1.9em}
+  .addon-check{padding:9px 10px;gap:8px}
+  .calc-result{padding:16px 13px}
+  .break-list li{font-size:.88em}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -566,7 +656,7 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
       <p class="hero-lead">벽걸이 · 스탠드 · 2in1(멀티) 에어컨을 <strong>주말·공휴일</strong>에도 작업합니다. 평일 저녁에는 전화·문자로 상담해 주세요. 사진과 함께 문자 보내 주시면 <strong>평균 참고 기준가</strong>를 바로 안내드립니다.</p>
       <div class="cta-row">
         <a class="btn btn-call" href="tel:010-3828-8994">📞 전화 걸기 <b>010-3828-8994</b></a>
-        <a class="btn btn-sms" href="#quote">💬 문자로 견적 보내기</a>
+        <a class="btn btn-sms" href="#calc">🧮 예상견적 계산하고 문자 보내기</a>
       </div>
       <ul class="chips" aria-label="주요 안내">
         <li>✅ 주말·공휴일 작업</li>
@@ -651,7 +741,7 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
     <section class="sec card" aria-labelledby="price-title">
       <span class="eyebrow">평균 참고 기준가</span>
       <h2 id="price-title">기종별 · 작업별 평균 참고 기준가</h2>
-      <p class="sec-lead">2025~2026년 공개된 제조사 요금표와 업체 안내를 종합한 <strong>평균 참고 기준가</strong>입니다. <strong>정확한 확정가가 아니며</strong>, 배관 길이·타공·앵글·위험수당·실외기 위치·현장 점검 후 최종 견적을 안내드립니다. (1대 기준)</p>
+      <p class="sec-lead">2025~2026년 공개된 제조사 요금표와 업체 안내를 종합한 <strong>평균 참고 기준가</strong>입니다. <strong>정확한 확정가가 아니며</strong>, 배관 길이·타공·앵글·위험수당·실외기 위치·현장 점검 후 최종 견적을 안내드립니다. (1대 기준) 내 조건으로 계산해 보려면 <strong>바로 아래 <a href="#calc">🧮 예상견적 직접 견적내기</a></strong>를 눌러 주세요.</p>
 
       <div class="table-wrap">
         <table class="price">
@@ -661,10 +751,10 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
             <tr><th scope="col">작업</th><th scope="col">벽걸이</th><th scope="col">스탠드</th><th scope="col">2in1 (멀티)</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">신규 설치<br><small>(기본 설치비)</small></th><td>9~15만</td><td>11~18만</td><td>17~28만</td></tr>
-            <tr><th scope="row">이전 설치<br><small>(철거+재설치)</small></th><td>15~20만</td><td>22~32만</td><td>35~42만</td></tr>
-            <tr><th scope="row">가스(냉매)<br>충전</th><td>5~10만</td><td>6~12만</td><td>8~15만</td></tr>
-            <tr><th scope="row">누수(물 샘)<br>점검·수리</th><td>3~20만</td><td>5~20만</td><td>7~25만</td></tr>
+            <tr><th scope="row">신규 설치<br><small>(기본 설치비)</small></th><td data-base="신규 설치|벽걸이">9~15만</td><td data-base="신규 설치|스탠드">11~18만</td><td data-base="신규 설치|2in1(멀티)">17~28만</td></tr>
+            <tr><th scope="row">이전 설치<br><small>(철거+재설치)</small></th><td data-base="이전 설치|벽걸이">15~20만</td><td data-base="이전 설치|스탠드">22~32만</td><td data-base="이전 설치|2in1(멀티)">35~42만</td></tr>
+            <tr><th scope="row">가스(냉매)<br>충전</th><td data-base="가스(냉매) 충전|벽걸이">5~10만</td><td data-base="가스(냉매) 충전|스탠드">6~12만</td><td data-base="가스(냉매) 충전|2in1(멀티)">8~15만</td></tr>
+            <tr><th scope="row">누수(물 샘)<br>점검·수리</th><td data-base="누수(물 샘) 점검·수리|벽걸이">3~20만</td><td data-base="누수(물 샘) 점검·수리|스탠드">5~20만</td><td data-base="누수(물 샘) 점검·수리|2in1(멀티)">7~25만</td></tr>
             <tr><th scope="row">고장 수리<br><small>(출장·점검)</small></th><td class="ask">점검 후<br>견적</td><td class="ask">점검 후<br>견적</td><td class="ask">점검 후<br>견적</td></tr>
           </tbody>
         </table>
@@ -678,12 +768,12 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
             <tr><th scope="col">항목</th><th scope="col">평균 참고 기준가</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">배관 연장 (동관)</th><td><b>1m당 1만 9천~2만 2천 원</b> (용량·자재에 따라 다름)</td></tr>
-            <tr><th scope="row">추가 타공</th><td><b>1회당 1만~1만 5천 원</b> (기본 무상 횟수 초과 시)</td></tr>
-            <tr><th scope="row">실외기 앵글</th><td><b>1대당 11만~18만 원</b> (알루미늄 기준)</td></tr>
-            <tr><th scope="row">배수펌프</th><td><b>1개당 7만~15만 원</b> (자연 배수가 어려울 때)</td></tr>
-            <tr><th scope="row">실외기 외벽·난간 작업</th><td><b>1대당 약 3만 원</b> (지면 2m 이상)</td></tr>
-            <tr><th scope="row">사다리차 · 스카이차</th><td><b>별도</b> — 사다리차 4만 원 안팎, 스카이차 14만 원 안팎(1시간)</td></tr>
+            <tr><th scope="row">배관 연장 (동관)</th><td><b data-addon-text="pipe">1m당 1만 9천~2만 2천 원</b> (용량·자재에 따라 다름)</td></tr>
+            <tr><th scope="row">추가 타공</th><td><b data-addon-text="hole">1회당 1만~1만 5천 원</b> (기본 무상 횟수 초과 시)</td></tr>
+            <tr><th scope="row">실외기 앵글</th><td><b data-addon-text="angle">1대당 11만~18만 원</b> (알루미늄 기준)</td></tr>
+            <tr><th scope="row">배수펌프</th><td><b data-addon-text="pump">1개당 7만~15만 원</b> (자연 배수가 어려울 때)</td></tr>
+            <tr><th scope="row">실외기 외벽·난간 작업</th><td><b data-addon-text="danger">1대당 약 3만 원</b> (지면 2m 이상)</td></tr>
+            <tr><th scope="row">사다리차 · 스카이차</th><td><b>별도</b> — <span data-addon-text="ladder">사다리차 4만 원 안팎</span>, 스카이차 14만 원 안팎(1시간)</td></tr>
             <tr><th scope="row">기존 에어컨 철거만</th><td><b>벽걸이 2만~6만 원 · 스탠드 4만~9만 원</b></td></tr>
             <tr><th scope="row">고장 수리 출장·점검비</th><td><b>3만~4만 원</b> 안팎 — 부품·수리비는 점검 후 별도 안내</td></tr>
           </tbody>
@@ -702,67 +792,116 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
       </p>
     </section>
 
+    <!-- ================= 예상견적 직접 견적내기 + 문자 견적 만들기 ================= -->
+    <form id="quoteForm" novalidate>
+
+    <section class="sec card" id="calc" aria-labelledby="calc-title">
+      <span class="eyebrow">예상견적 직접 견적내기</span>
+      <h2 id="calc-title">🧮 내 조건으로 예상 견적 바로 계산</h2>
+      <p class="sec-lead">지역 · 기종 · 작업 · 추가 옵션을 <strong>큰 버튼</strong>으로 고르면 <strong>예상 참고 금액 범위</strong>와 항목별 내역이 바로 나옵니다. 고르신 내용은 아래 <a href="#quote">💬 문자 견적</a>에 자동으로 들어가요.</p>
+
+      <fieldset class="steps-fs">
+        <legend>1. 어디로 출장 가면 되나요?</legend>
+        <div class="pick-row">
+          <label class="pick"><input type="radio" name="area" value="대구" checked><span>대구</span></label>
+          <label class="pick"><input type="radio" name="area" value="구미"><span>구미</span></label>
+          <label class="pick"><input type="radio" name="area" value="경산"><span>경산</span></label>
+          <label class="pick"><input type="radio" name="area" value="경북 인근"><span>경북 인근</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="steps-fs">
+        <legend>2. 어떤 에어컨인가요?</legend>
+        <div class="pick-row">
+          <label class="pick"><input type="radio" name="type" value="벽걸이" checked><span>벽걸이</span></label>
+          <label class="pick"><input type="radio" name="type" value="스탠드"><span>스탠드</span></label>
+          <label class="pick"><input type="radio" name="type" value="2in1(멀티)"><span>2in1 (멀티)</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="steps-fs">
+        <legend>3. 어떤 작업을 원하시나요?</legend>
+        <div class="pick-row">
+          <label class="pick"><input type="radio" name="job" value="신규 설치"><span>신규 설치</span></label>
+          <label class="pick"><input type="radio" name="job" value="이전 설치" checked><span>이전 설치</span></label>
+          <label class="pick"><input type="radio" name="job" value="가스(냉매) 충전"><span>가스(냉매) 충전</span></label>
+          <label class="pick"><input type="radio" name="job" value="누수(물 샘) 점검·수리"><span>누수(물 샘) 점검·수리</span></label>
+          <label class="pick"><input type="radio" name="job" value="고장 수리"><span>고장 수리</span></label>
+        </div>
+      </fieldset>
+
+      <div class="addon-box">
+        <p class="addon-legend" id="addonLegend">4. 추가 옵션 <small>(필요한 만큼만 고르세요)</small></p>
+        <p class="addon-off-note" id="addonOffNote" hidden>추가 옵션(배관 연장 · 타공 · 앵글 · 배수펌프 등)은 <b>신규 설치 · 이전 설치</b>를 고르면 계산에 들어가요. 지금은 기본 작업 금액만 계산합니다.</p>
+        <div class="addons" id="addonList" role="group" aria-labelledby="addonLegend">
+          <div class="addon-row">
+            <span class="addon-info"><span class="addon-name">추가 배관</span><span class="addon-price" data-addon-text="pipe">1m당 1만 9천~2만 2천 원</span></span>
+            <span class="qty">
+              <button type="button" class="qty-btn" data-qty="pipe" data-step="-1" aria-label="추가 배관 줄이기">−</button>
+              <output class="qty-val" id="pipeQty" aria-live="polite">0</output>
+              <span class="qty-unit" aria-hidden="true">m</span>
+              <button type="button" class="qty-btn" data-qty="pipe" data-step="1" aria-label="추가 배관 늘리기">+</button>
+            </span>
+          </div>
+          <div class="addon-row">
+            <span class="addon-info"><span class="addon-name">벽 타공 추가</span><span class="addon-price" data-addon-text="hole">1회당 1만~1만 5천 원</span></span>
+            <span class="qty">
+              <button type="button" class="qty-btn" data-qty="hole" data-step="-1" aria-label="벽 타공 추가 줄이기">−</button>
+              <output class="qty-val" id="holeQty" aria-live="polite">0</output>
+              <span class="qty-unit" aria-hidden="true">곳</span>
+              <button type="button" class="qty-btn" data-qty="hole" data-step="1" aria-label="벽 타공 추가 늘리기">+</button>
+            </span>
+          </div>
+          <label class="addon-check"><input type="checkbox" name="addon" value="angle" data-check="angle"><span class="chk-box" aria-hidden="true"></span><span class="addon-info"><span class="addon-name">실외기 앵글 설치</span><span class="addon-price" data-addon-text="angle">1대당 11만~18만 원</span></span></label>
+          <label class="addon-check"><input type="checkbox" name="addon" value="pump" data-check="pump"><span class="chk-box" aria-hidden="true"></span><span class="addon-info"><span class="addon-name">배수펌프 설치</span><span class="addon-price" data-addon-text="pump">1개당 7만~15만 원</span></span></label>
+          <label class="addon-check"><input type="checkbox" name="addon" value="danger" data-check="danger"><span class="chk-box" aria-hidden="true"></span><span class="addon-info"><span class="addon-name">외벽·난간 위험작업</span><span class="addon-price" data-addon-text="danger">1대당 약 3만 원</span></span></label>
+          <label class="addon-check"><input type="checkbox" name="addon" value="ladder" data-check="ladder"><span class="chk-box" aria-hidden="true"></span><span class="addon-info"><span class="addon-name">사다리차 필요</span><span class="addon-price" data-addon-text="ladder">사다리차 4만 원 안팎</span></span></label>
+        </div>
+        <p class="addon-note" id="ladderNote">🪜 <b>사다리차는 약 4만 원 안팎</b>이 추가돼요. 고층·외벽 현장 상황에 따라 달라질 수 있어 사진을 함께 보내 주시면 정확하게 안내드립니다.</p>
+      </div>
+
+      <div class="calc-result" id="calcResult">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="result-label">예상 참고 금액 <span class="tag">1대 기준 · 참고용</span></p>
+          <p class="result-amount" id="calcTotal">약 15만 ~ 20만 원</p>
+          <p class="result-sub" id="calcSub" hidden></p>
+          <ul class="break-list" id="calcBreakdown" aria-label="항목별 계산 내역"></ul>
+          <p class="result-disclaimer">ℹ️ <b>참고용 예상 범위이며 실제 금액은 현장 확인 후 확정됩니다.</b></p>
+        </div>
+        <button type="button" id="resetBtn" class="btn">↺ 초기화</button>
+      </div>
+    </section>
+
     <!-- ================= 문자 견적 만들기 ================= -->
     <section class="sec card" id="quote" aria-labelledby="quote-title">
       <span class="eyebrow">문자 견적 만들기 · 무료</span>
       <h2 id="quote-title">💬 문자로 30초 만에 견적 문의</h2>
-      <p class="sec-lead">아래에서 <strong>지역 · 기종 · 작업</strong>을 고르면 보낼 문자 내용이 저절로 만들어집니다. <strong>[문자 내용 복사]</strong>를 누르고 문자 앱에서 붙여넣기만 하면 돼요. (이 화면에서 입력한 내용은 어디로도 전송되지 않고 내 폰 안에서만 만들어집니다.)</p>
+      <p class="sec-lead">위에서 고르신 <strong>지역 · 기종 · 작업 · 추가 옵션 · 예상 참고 금액</strong>이 아래 보낼 문자에 <strong>자동으로</strong> 들어갑니다. 동네와 상황만 한 줄 적고 <strong>[문자 내용 복사]</strong>를 누른 뒤 문자 앱에서 붙여넣기만 하면 돼요. (이 화면에서 입력한 내용은 어디로도 전송되지 않고 내 폰 안에서만 만들어집니다.)</p>
+      <p class="quote-from-calc" id="quoteFromCalc" aria-live="polite"></p>
 
-      <form id="quoteForm" novalidate>
-        <fieldset class="steps-fs">
-          <legend>1. 어디로 출장 가면 되나요?</legend>
-          <div class="pick-row">
-            <label class="pick"><input type="radio" name="area" value="대구" checked><span>대구</span></label>
-            <label class="pick"><input type="radio" name="area" value="구미"><span>구미</span></label>
-            <label class="pick"><input type="radio" name="area" value="경산"><span>경산</span></label>
-            <label class="pick"><input type="radio" name="area" value="경북 인근"><span>경북 인근</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="steps-fs">
-          <legend>2. 어떤 에어컨인가요?</legend>
-          <div class="pick-row">
-            <label class="pick"><input type="radio" name="type" value="벽걸이" checked><span>벽걸이</span></label>
-            <label class="pick"><input type="radio" name="type" value="스탠드"><span>스탠드</span></label>
-            <label class="pick"><input type="radio" name="type" value="2in1(멀티)"><span>2in1(멀티)</span></label>
-            <label class="pick"><input type="radio" name="type" value="기종 잘 모르겠어요"><span>잘 모르겠어요</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="steps-fs">
-          <legend>3. 어떤 작업을 원하시나요?</legend>
-          <div class="pick-row">
-            <label class="pick"><input type="radio" name="job" value="신규 설치"><span>신규 설치</span></label>
-            <label class="pick"><input type="radio" name="job" value="이전 설치" checked><span>이전 설치</span></label>
-            <label class="pick"><input type="radio" name="job" value="가스(냉매) 충전"><span>가스(냉매) 충전</span></label>
-            <label class="pick"><input type="radio" name="job" value="수리(고장 점검)"><span>수리(고장 점검)</span></label>
-            <label class="pick"><input type="radio" name="job" value="누수(물 샘) 수리"><span>누수(물 샘) 수리</span></label>
-            <label class="pick"><input type="radio" name="job" value="작업 잘 모르겠어요"><span>잘 모르겠어요</span></label>
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label for="addr">4. 동네 <small>(동까지만, 선택)</small></label>
-          <input type="text" id="addr" name="addr" inputmode="text" autocomplete="off" placeholder="예: 대구 수성구 만촌동" maxlength="40">
-        </div>
-        <div class="field">
-          <label for="detail">5. 상황 한 줄 <small>(선택)</small></label>
-          <input type="text" id="detail" name="detail" inputmode="text" autocomplete="off" placeholder="예: 아파트 5층, 실외기 베란다, 배관 3m" maxlength="80">
-        </div>
-      </form>
+      <div class="field">
+        <label for="addr">5. 동네 <small>(동까지만, 선택)</small></label>
+        <input type="text" id="addr" name="addr" inputmode="text" autocomplete="off" placeholder="예: 대구 수성구 만촌동" maxlength="40">
+      </div>
+      <div class="field">
+        <label for="detail">6. 상황 한 줄 <small>(선택)</small></label>
+        <input type="text" id="detail" name="detail" inputmode="text" autocomplete="off" placeholder="예: 아파트 5층, 실외기 베란다, 배관 3m" maxlength="80">
+      </div>
 
       <p class="preview-label" id="previewLabel">📨 보낼 문자 내용 <span>미리보기 · 자동으로 바뀜</span></p>
       <label for="smsText" class="sr-only">보낼 문자 내용 미리보기</label>
-      <textarea id="smsText" readonly rows="7" spellcheck="false" aria-labelledby="previewLabel"></textarea>
+      <textarea id="smsText" readonly rows="10" spellcheck="false" aria-labelledby="previewLabel"></textarea>
 
       <div class="quote-actions">
         <button type="button" id="copyBtn" class="btn btn-tel-plain">📋 문자 내용 복사</button>
         <a id="smsSend" class="btn btn-outline" href="sms:010-3828-8994">✉ 문자 앱으로 보내기</a>
       </div>
       <p id="copyStatus" role="status" aria-live="polite"></p>
-      <noscript><p class="note">문자 견적 만들기는 자바스크립트가 켜져 있어야 동작합니다. <a href="tel:010-3828-8994">010-3828-8994</a>로 전화하시거나 <a href="sms:010-3828-8994">문자</a>를 바로 보내 주셔도 됩니다.</p></noscript>
+      <noscript><p class="note">예상견적 계산기와 문자 견적 만들기는 자바스크립트가 켜져 있어야 동작합니다. <a href="tel:010-3828-8994">010-3828-8994</a>로 전화하시거나 <a href="sms:010-3828-8994">문자</a>를 바로 보내 주셔도 됩니다.</p></noscript>
       <p class="fine">💡 사진(실내기·실외기·배관·콘센트)을 문자에 함께 붙여 보내 주시면 더 정확하게 안내드릴 수 있어요.</p>
     </section>
+
+    </form>
 
     <!-- ================= 작업 진행 3단계 ================= -->
     <section class="sec card" aria-labelledby="step-title">
@@ -870,13 +1009,61 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
 
 <nav class="mobile-bar" aria-label="빠른 연락">
   <a class="bar-call" href="tel:010-3828-8994" aria-label="010-3828-8994 전화 걸기">📞 전화 걸기</a>
-  <a class="bar-sms" href="#quote">💬 문자 견적</a>
+  <a class="bar-sms" href="#calc">🧮 예상견적 계산</a>
 </nav>
 
 <script>
 (function () {
   'use strict';
+
   var smsNumber = '010-3828-8994';
+  var DEFAULTS = { area: '대구', type: '벽걸이', job: '이전 설치' };
+  var INSTALL_JOBS = ['신규 설치', '이전 설치'];
+  var REPAIR_JOB = '고장 수리';
+  var FAR_AREA = '경북 인근';
+
+  /* =========================================================
+     평균 참고 기준가 — 가격표와 예상견적 계산기가 함께 쓰는 단일 상수
+     금액 단위: 천 원 (10 = 1만 원, 190 = 19만 원)
+     ========================================================= */
+  var PRICE = {
+    base: {
+      '신규 설치': { '벽걸이': [90, 150], '스탠드': [110, 180], '2in1(멀티)': [170, 280] },
+      '이전 설치': { '벽걸이': [150, 200], '스탠드': [220, 320], '2in1(멀티)': [350, 420] },
+      '가스(냉매) 충전': { '벽걸이': [50, 100], '스탠드': [60, 120], '2in1(멀티)': [80, 150] },
+      '누수(물 샘) 점검·수리': { '벽걸이': [30, 200], '스탠드': [50, 200], '2in1(멀티)': [70, 250] }
+    },
+    repair: [30, 40] // 고장 수리 출장·점검비 (3만~4만 원)
+  };
+
+  var ADDON = {
+    pipe: {
+      kind: 'qty', name: '추가 배관', sms: '배관', unit: 'm', min: 19, max: 22, maxQty: 20,
+      table: function (a) { return '1m당 ' + won(a.min) + '~' + won(a.max) + ' 원'; }
+    },
+    hole: {
+      kind: 'qty', name: '벽 타공 추가', sms: '타공', unit: '곳', min: 10, max: 15, maxQty: 5,
+      table: function (a) { return '1회당 ' + won(a.min) + '~' + won(a.max) + ' 원'; }
+    },
+    angle: {
+      kind: 'check', name: '실외기 앵글 설치', sms: '실외기 앵글', min: 110, max: 180,
+      table: function (a) { return '1대당 ' + won(a.min) + '~' + won(a.max) + ' 원'; }
+    },
+    pump: {
+      kind: 'check', name: '배수펌프 설치', sms: '배수펌프', min: 70, max: 150,
+      table: function (a) { return '1개당 ' + won(a.min) + '~' + won(a.max) + ' 원'; }
+    },
+    danger: {
+      kind: 'check', name: '외벽·난간 위험작업', sms: '외벽·난간 위험작업', min: 30, max: 30, approx: true, tail: '',
+      table: function (a) { return '1대당 약 ' + won(a.min) + ' 원'; }
+    },
+    ladder: {
+      kind: 'check', name: '사다리차', sms: '사다리차', min: 40, max: 40, approx: true, tail: ' 안팎',
+      table: function (a) { return '사다리차 ' + won(a.min) + ' 원 안팎'; }
+    }
+  };
+  var ADDON_KEYS = ['pipe', 'hole', 'angle', 'pump', 'danger', 'ladder'];
+
   var form = document.getElementById('quoteForm');
   var smsText = document.getElementById('smsText');
   var smsSend = document.getElementById('smsSend');
@@ -884,18 +1071,167 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
   var detail = document.getElementById('detail');
   var copyBtn = document.getElementById('copyBtn');
   var copyStatus = document.getElementById('copyStatus');
+  var resetBtn = document.getElementById('resetBtn');
+  var calcTotal = document.getElementById('calcTotal');
+  var calcSub = document.getElementById('calcSub');
+  var calcBreakdown = document.getElementById('calcBreakdown');
+  var addonList = document.getElementById('addonList');
+  var addonOffNote = document.getElementById('addonOffNote');
+  var ladderNote = document.getElementById('ladderNote');
+  var quoteFromCalc = document.getElementById('quoteFromCalc');
+  var qtyOut = { pipe: document.getElementById('pipeQty'), hole: document.getElementById('holeQty') };
+
+  var state = { pipe: 0, hole: 0, angle: false, pump: false, danger: false, ladder: false };
+
+  /* ---------- 금액 표기 (천 원 → "51만 7천") ---------- */
+  function won(t) {
+    var man = Math.floor(t / 10);
+    var cheon = t - man * 10;
+    if (man > 0 && cheon > 0) return man + '만 ' + cheon + '천';
+    if (man > 0) return man + '만';
+    if (cheon > 0) return cheon + '천';
+    return '0원';
+  }
+
+  function range(lo, hi) {
+    return lo === hi ? won(lo) : won(lo) + ' ~ ' + won(hi);
+  }
+
+  /* ---------- 가격표도 같은 상수로 채워 표와 계산기가 어긋나지 않게 ---------- */
+  function initPriceTable() {
+    Object.keys(ADDON).forEach(function (k) { ADDON[k].tableText = ADDON[k].table(ADDON[k]); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-base]'), function (el) {
+      var parts = el.getAttribute('data-base').split('|');
+      var p = PRICE.base[parts[0]][parts[1]];
+      el.textContent = (p[0] / 10) + '~' + (p[1] / 10) + '만';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-addon-text]'), function (el) {
+      el.textContent = ADDON[el.getAttribute('data-addon-text')].tableText;
+    });
+  }
 
   function picked(name) {
     var el = document.querySelector('input[name="' + name + '"]:checked');
     return el ? el.value : '';
   }
 
-  function buildMessage() {
+  /* ---------- 예상 견적 계산 ---------- */
+  function calc(area, type, job) {
+    var isRepair = job === REPAIR_JOB;
+    var install = INSTALL_JOBS.indexOf(job) !== -1;
+    var rows = [];
+    var addonSms = [];
+    var min = 0;
+    var max = 0;
+    var totalText = '';
+
+    if (isRepair) {
+      min = PRICE.repair[0];
+      max = PRICE.repair[1];
+      totalText = '출장·점검비 약 ' + (min / 10) + '~' + (max / 10) + '만 원 안팎 (수리비 점검 후 견적)';
+      rows.push({ name: '출장·점검비', val: range(min, max) });
+      rows.push({ name: '부품·수리비', val: '점검 후 별도 안내' });
+    } else {
+      var b = PRICE.base[job][type];
+      min = b[0];
+      max = b[1];
+      rows.push({ name: '기본 작업 · ' + job + ' · ' + type, val: range(b[0], b[1]) });
+      if (install) {
+        ADDON_KEYS.forEach(function (key) {
+          var a = ADDON[key];
+          var qty = a.kind === 'qty' ? state[key] : (state[key] ? 1 : 0);
+          if (!qty) return;
+          var lo = a.min * qty;
+          var hi = a.max * qty;
+          min += lo;
+          max += hi;
+          var label = a.kind === 'qty' ? a.name + ' ' + qty + a.unit : a.name;
+          var val = a.approx ? ('약 ' + won(lo) + (a.tail || '')) : range(lo, hi);
+          rows.push({ name: label, val: val });
+          addonSms.push(a.kind === 'qty' ? a.sms + ' ' + qty + a.unit : a.sms);
+        });
+      }
+      totalText = '약 ' + won(min) + ' ~ ' + won(max) + ' 원';
+    }
+
+    if (area === FAR_AREA) {
+      rows.push({ name: '출장비 (경북 인근)', val: '별도 협의', cls: 'bk-region' });
+    }
+    if (!isRepair) {
+      rows.push({ name: '예상 참고 범위', val: totalText, cls: 'bk-total' });
+    }
+
+    var sub = '';
+    if (area === FAR_AREA) {
+      sub = '📍 경북 인근은 출장비 별도 협의예요. 위 금액은 출장비를 뺀 예상 범위입니다.';
+    }
+    return { rows: rows, totalText: totalText, sub: sub, addonSms: addonSms, isRepair: isRepair, install: install };
+  }
+
+  function syncQtyButtons() {
+    Object.keys(qtyOut).forEach(function (k) {
+      if (qtyOut[k]) qtyOut[k].textContent = String(state[k]);
+      Array.prototype.forEach.call(addonList.querySelectorAll('[data-qty="' + k + '"]'), function (btn) {
+        var step = parseInt(btn.getAttribute('data-step'), 10);
+        var next = state[k] + step;
+        btn.disabled = next < 0 || next > ADDON[k].maxQty;
+      });
+    });
+  }
+
+  function renderCalc(area, type, job) {
+    var r = calc(area, type, job);
+
+    calcTotal.textContent = r.totalText;
+    calcTotal.classList.toggle('is-note', r.isRepair);
+    if (r.sub) {
+      calcSub.textContent = r.sub;
+      calcSub.hidden = false;
+    } else {
+      calcSub.textContent = '';
+      calcSub.hidden = true;
+    }
+
+    calcBreakdown.innerHTML = '';
+    r.rows.forEach(function (row) {
+      var li = document.createElement('li');
+      if (row.cls) li.className = row.cls;
+      var n = document.createElement('span');
+      n.className = 'bk-name';
+      n.textContent = row.name;
+      var v = document.createElement('span');
+      v.className = 'bk-val';
+      v.textContent = row.val;
+      li.appendChild(n);
+      li.appendChild(v);
+      calcBreakdown.appendChild(li);
+    });
+
+    /* 추가 옵션은 신규 설치 · 이전 설치 때만 계산에 들어감 */
+    var install = INSTALL_JOBS.indexOf(job) !== -1;
+    addonList.classList.toggle('is-off', !install);
+    addonOffNote.hidden = install;
+    ladderNote.hidden = !install;
+    Array.prototype.forEach.call(addonList.querySelectorAll('button, input'), function (el) {
+      el.disabled = !install;
+    });
+    if (install) syncQtyButtons();
+    Array.prototype.forEach.call(addonList.querySelectorAll('.addon-check'), function (lab) {
+      var inp = lab.querySelector('input');
+      lab.classList.toggle('is-on', !!inp.checked);
+    });
+
+    return r;
+  }
+
+  function buildMessage(area, type, job, r) {
     var lines = [];
     lines.push('[엄반장 에어컨 플러스] 에어컨 견적 문의드립니다.');
-    lines.push('· 지역: ' + picked('area'));
-    lines.push('· 기종: ' + picked('type'));
-    lines.push('· 작업: ' + picked('job'));
+    lines.push('· 지역: ' + area + (area === FAR_AREA ? ' (출장비 별도 협의)' : ''));
+    lines.push('· 기종: ' + type);
+    lines.push('· 작업: ' + job);
+    if (r.addonSms.length) lines.push('· 추가 옵션: ' + r.addonSms.join(', '));
+    lines.push('· 예상 참고: ' + (r.isRepair ? r.totalText : r.totalText + ' (현장 확인 후 확정)'));
     var a = addr.value.replace(/\s+/g, ' ').trim();
     if (a) lines.push('· 주소: ' + a);
     var d = detail.value.replace(/\s+/g, ' ').trim();
@@ -905,7 +1241,16 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
   }
 
   function update() {
-    var text = buildMessage();
+    var area = picked('area');
+    var type = picked('type');
+    var job = picked('job');
+    var r = renderCalc(area, type, job);
+
+    if (quoteFromCalc) {
+      quoteFromCalc.textContent = '🧮 선택 조건: ' + [area, type, job].concat(r.addonSms).join(' · ') + ' → ' + r.totalText;
+    }
+
+    var text = buildMessage(area, type, job, r);
     smsText.value = text;
     smsSend.setAttribute('href', 'sms:' + smsNumber + '?body=' + encodeURIComponent(text));
     copyStatus.textContent = '';
@@ -939,6 +1284,45 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
     form.addEventListener('submit', function (e) { e.preventDefault(); });
   }
 
+  if (addonList) {
+    addonList.addEventListener('change', function (e) {
+      var inp = e.target;
+      if (inp && inp.getAttribute && inp.getAttribute('data-check')) {
+        state[inp.getAttribute('data-check')] = !!inp.checked;
+      }
+    });
+    addonList.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-qty]') : null;
+      if (!btn || btn.disabled) return;
+      var key = btn.getAttribute('data-qty');
+      var step = parseInt(btn.getAttribute('data-step'), 10);
+      var next = Math.max(0, Math.min(ADDON[key].maxQty, state[key] + step));
+      if (next === state[key]) return;
+      state[key] = next;
+      update();
+    });
+  }
+
+  function setRadio(name, value) {
+    var el = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (el) el.checked = true;
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      setRadio('area', DEFAULTS.area);
+      setRadio('type', DEFAULTS.type);
+      setRadio('job', DEFAULTS.job);
+      state = { pipe: 0, hole: 0, angle: false, pump: false, danger: false, ladder: false };
+      Array.prototype.forEach.call(addonList.querySelectorAll('input[data-check]'), function (inp) {
+        inp.checked = false;
+      });
+      addr.value = '';
+      detail.value = '';
+      update();
+    });
+  }
+
   if (copyBtn) {
     copyBtn.addEventListener('click', function () {
       var text = smsText.value;
@@ -953,6 +1337,7 @@ footer.site .f-copy{margin-top:14px;font-size:13px;color:#6b8094}
     });
   }
 
+  initPriceTable();
   update();
 })();
 </script>
