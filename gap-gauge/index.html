@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, address=no, email=no">
+<title>갭 게이지 측정기</title>
+<meta name="description" content="기준 블록과 남은 틈(갭)을 사진 속 두 점으로 찍어 전체 내폭을 계산하는 무료 측정 도구. 사진과 기록은 이 기기(브라우저) 안에만 저장됩니다.">
+<meta name="author" content="easy-shop-app">
+<meta name="theme-color" content="#0d3b8a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#12263f; --ink:#16263a; --muted:#5a6b80; --line:#cfdbe8;
+  --blue:#1565d8; --blue-d:#0d47a1; --orange:#e8590c; --orange-l:#ff922b;
+  --green:#0b8a4a; --green-l:#e6f6ec; --red:#d62828; --red-l:#fdecec;
+  --yellow:#ffd43b; --card:#ffffff; --bg:#f4f8fd;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+[hidden]{display:none !important;}
+html{font-size:17px; -webkit-text-size-adjust:100%;}
+body{margin:0; background:linear-gradient(180deg,#e3eefb 0%, #f4f8fd 360px, #f4f8fd 100%); color:var(--ink); font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; line-height:1.35; padding-bottom:calc(28px + env(safe-area-inset-bottom)); min-height:100vh; overflow-x:hidden;}
+button,input{font-family:inherit;}
+button{cursor:pointer;}
+.hero{background:linear-gradient(135deg,#0d3b8a 0%, #1565d8 55%, #0ea5b7 100%); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 14px 14px; border-radius:0 0 22px 22px; box-shadow:0 4px 16px rgba(13,59,138,.25);}
+.hero-inner{max-width:1120px; margin:0 auto;}
+h1{margin:0; font-size:clamp(1.6rem,6.6vw,2.2rem); font-weight:900; letter-spacing:-.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.formula{margin:4px 0 10px; font-size:.84rem; font-weight:700; opacity:.95;}
+.steps{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px;}
+.step{background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.35); border-radius:999px; padding:5px 11px; font-size:.82rem; font-weight:800; white-space:nowrap;}
+.step.on{background:#ffd43b; color:#3a2b00; border-color:#ffd43b; box-shadow:0 0 0 3px rgba(255,212,59,.3);}
+.sep{opacity:.85; font-weight:900;}
+main{max-width:1120px; margin:0 auto; padding:12px 12px 0;}
+.cols{display:flex; flex-direction:column; gap:14px;}
+.col{display:contents;}
+#settingsCard{order:1;}
+#photoCard{order:2;}
+#resultCard{order:3;}
+#recordsCard{order:4;}
+@media(min-width:1000px){
+  .cols{display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:start;}
+  .col{min-width:0; display:flex; flex-direction:column; gap:14px;}
+  #settingsCard,#photoCard,#resultCard,#recordsCard{order:0;}
+}
+.card{background:var(--card); border-radius:18px; padding:14px; box-shadow:0 3px 14px rgba(18,38,63,.09); border:2px solid #fff; min-width:0;}
+h2{margin:0 0 10px; font-size:1.18rem; font-weight:900; display:flex; align-items:center; gap:8px;}
+h2 .num{display:inline-flex; width:30px; height:30px; align-items:center; justify-content:center; border-radius:50%; color:#fff; font-size:1rem; font-weight:900; flex:none;}
+#settingsCard h2 .num{background:#1565d8;}
+#photoCard h2 .num{background:#e8590c;}
+#resultCard h2 .num{background:#0b8a4a;}
+.presets{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
+.preset{flex:1 1 100px; min-height:52px; padding:5px 6px; border-radius:12px; border:2px solid var(--line); background:#f7fafd; font-weight:800; font-size:.78rem; color:var(--ink); line-height:1.22;}
+.preset.on{background:#e3efff; border-color:var(--blue); color:var(--blue-d); box-shadow:inset 0 0 0 1px var(--blue);}
+.formgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;}
+.field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.field.full{grid-column:1 / -1;}
+.field .lbl{font-size:.78rem; font-weight:800; color:var(--muted);}
+.field input{width:100%; min-width:0; height:50px; border-radius:12px; border:2px solid var(--line); background:#fff; padding:0 10px; font-size:1.12rem; font-weight:800; color:var(--ink);}
+.field input:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(21,101,216,.18);}
+.range-banner{margin-top:10px; background:var(--green-l); border:2px solid #9bd8b0; color:#08592f; border-radius:12px; padding:9px 12px; font-size:1rem; font-weight:800;}
+.range-banner b{font-size:1.12rem;}
+.mode-row{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;}
+.mode-row .lbl{font-size:.86rem; font-weight:800; color:var(--muted);}
+.seg{display:inline-flex; border:2px solid var(--line); border-radius:12px; overflow:hidden; background:#f7fafd;}
+.seg button{min-height:46px; padding:0 12px; border:none; background:transparent; font-weight:800; font-size:.88rem; color:var(--muted);}
+.seg button.on{background:var(--blue); color:#fff;}
+.seg.small button{min-height:44px; padding:0 9px; font-size:.82rem;}
+.photo-btns{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
+.btn{position:relative; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:50px; padding:0 14px; border-radius:13px; border:2px solid var(--line); background:#fff; font-weight:800; font-size:.96rem; color:var(--ink); text-align:center; line-height:1.2;}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff;}
+.btn.sample{flex:1 1 100%; background:linear-gradient(135deg,#6d28d9,#9333ea 55%,#d97706); color:#fff; border-color:transparent; min-height:54px; font-size:1rem;}
+.file-btn{flex:1 1 150px;}
+.file-btn input{position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; font-size:0;}
+.btn.small{min-height:44px; padding:0 10px; font-size:.82rem;}
+.stage-wrap{position:relative; width:100%; height:clamp(220px,46vh,440px); border-radius:16px; overflow:hidden; background:#0d1b2e; border:2px solid #0d1b2e; touch-action:none;}
+#stage{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none;}
+#stage.panning{cursor:grab;}
+.empty-hint{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#cfe0f5; padding:20px; font-weight:700; pointer-events:none; gap:6px;}
+.empty-hint .big{font-size:2.4rem; line-height:1;}
+.empty-hint .sub{font-size:.9rem; opacity:.9;}
+.step-hint{margin-bottom:8px; padding:9px 10px; border-radius:10px; background:#eef5ff; color:#12263f; font-size:.9rem; font-weight:800; text-align:center; border:2px solid #cfe0f5; border-left:6px solid #339af0;}
+.step-hint.g{border-left-color:#ff922b; background:#fff5ea; border-color:#ffd8b0;}
+.step-hint.done{border-left-color:#2fb344; background:#ecfaf0; border-color:#a7e3b5;}
+.loupe{box-sizing:content-box; position:absolute; display:none; border-radius:50%; border:4px solid #ffd43b; box-shadow:0 6px 20px rgba(0,0,0,.55); pointer-events:none; z-index:5; background:#0b1b2e;}
+.zoom-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px;}
+.zoom-row .lbl{font-weight:800; font-size:.84rem; color:var(--muted);}
+#zoomSlider{flex:1 1 110px; min-width:90px; height:44px; accent-color:var(--blue);}
+#zoomVal{min-width:44px; font-weight:900; font-variant-numeric:tabular-nums;}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+.chip{flex:1 1 130px; min-height:52px; border-radius:12px; border:2px solid var(--line); background:#f7fafd; font-weight:800; font-size:.86rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--ink); padding:4px 6px;}
+.chip span{font-size:.76rem; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums;}
+.chip.r{border-color:#a8cdf7;}
+.chip.g{border-color:#ffc58f;}
+.chip.r.placed{background:#e7f1ff;}
+.chip.g.placed{background:#fff1e2;}
+.chip.on{box-shadow:0 0 0 3px var(--yellow), 0 3px 10px rgba(18,38,63,.15); border-color:var(--ink);}
+.nudge{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:12px; padding:10px; background:#f4f8fd; border-radius:14px; border:2px solid #e1eaf5;}
+.nudge-left{display:flex; flex-direction:column; gap:8px; align-items:flex-start; flex:1 1 140px; min-width:0;}
+.nudge-title{font-weight:900; font-size:.9rem;}
+.nudge-note{font-size:.72rem; font-weight:700; color:var(--muted);}
+.dpad{display:grid; grid-template-columns:repeat(3,54px); grid-template-rows:repeat(3,54px); gap:6px; flex:none;}
+.dpad button{border-radius:12px; border:2px solid #b9cde4; background:#fff; font-size:1.1rem; font-weight:900; color:var(--blue-d); display:flex; align-items:center; justify-content:center; user-select:none; -webkit-user-select:none; touch-action:manipulation; padding:0;}
+.dpad button:active{background:#dbeaff;}
+.dpad .center{border:none; background:transparent; font-size:.98rem; font-weight:900; display:flex; align-items:center; justify-content:center; color:var(--navy);}
+.dpad .blank{visibility:hidden;}
+.pt-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+.pt-actions .btn{flex:1 1 140px;}
+.tip{font-size:.84rem; font-weight:700; color:#3d5a78; background:#eef5ff; border-radius:10px; padding:8px 10px; margin:10px 0 0;}
+#autoBtn{width:100%; margin-top:8px; background:#f3f0ff; border-color:#c4b5fd; color:#4c1d95;}
+.status{min-height:1.3em; margin-top:8px; font-size:.86rem; font-weight:800; color:#0b5394;}
+.sample-note{margin-top:8px; background:#fff8e1; border:2px solid #ffd43b; border-radius:12px; padding:9px 11px; font-size:.84rem; font-weight:700; color:#5c4400;}
+.result-empty{background:#f4f8fd; border:2px dashed #b9cde4; border-radius:14px; padding:18px 12px; text-align:center; font-weight:800; color:var(--muted);}
+.result-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.rk{font-size:.84rem; font-weight:800; color:var(--muted);}
+.total{font-size:clamp(2.8rem,12.5vw,4.3rem); font-weight:900; letter-spacing:-1.5px; line-height:1.02; color:var(--navy); font-variant-numeric:tabular-nums;}
+.total span{font-size:.36em; font-weight:800; letter-spacing:0; color:var(--muted);}
+.verdict{flex:none; min-width:96px; padding:12px 12px; border-radius:16px; font-size:2.1rem; font-weight:900; text-align:center; color:#fff; line-height:1; box-shadow:0 4px 12px rgba(0,0,0,.18);}
+.verdict.ok{background:linear-gradient(135deg,#0ca678,#0b8a4a);}
+.verdict.ng{background:linear-gradient(135deg,#e03131,#b71c1c); animation:pop .35s ease;}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.devline{margin-top:8px; font-size:1.02rem; font-weight:800;}
+.devline b{font-size:1.32rem;}
+.devrange{margin-top:2px; font-size:.9rem; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums;}
+.devmsg{margin-top:6px; border-radius:10px; padding:8px 10px; font-weight:900; font-size:.96rem;}
+.devmsg.ok{background:var(--green-l); color:#075c2f; border:2px solid #9bd8b0;}
+.devmsg.ng{background:var(--red-l); color:#a41616; border:2px solid #f5a3a3;}
+.detail{margin-top:10px; border-top:2px solid #edf2f8;}
+.drow{display:flex; justify-content:space-between; gap:10px; padding:7px 2px; border-bottom:1px solid #edf2f8; font-size:.94rem;}
+.drow span{font-weight:700; color:var(--muted);}
+.drow b{font-weight:900; font-variant-numeric:tabular-nums; text-align:right;}
+.result-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+.result-actions .btn{flex:1 1 140px;}
+#saveRecordBtn{flex:1 1 100%; min-height:58px; font-size:1.1rem; background:linear-gradient(135deg,#0ca678,#087f4a); border-color:transparent; color:#fff; box-shadow:0 4px 12px rgba(11,138,74,.3);}
+.stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:10px;}
+.stat{background:#f4f8fd; border-radius:12px; padding:8px 4px; text-align:center; border:2px solid #e1eaf5; min-width:0;}
+.stat .k{font-size:.72rem; font-weight:800; color:var(--muted);}
+.stat .v{font-size:1rem; font-weight:900; font-variant-numeric:tabular-nums; color:var(--navy); white-space:nowrap;}
+.stat.ok .v{color:#0b8a4a;}
+.stat.ng .v{color:#d62828;}
+.rec{border-radius:12px; border:2px solid #e1eaf5; padding:9px 11px; margin-bottom:8px; background:#fff;}
+.rec.ok{border-left:8px solid #0ca678; background:#f3fbf6;}
+.rec.ng{border-left:8px solid #e03131; background:#fff4f4;}
+.rec-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.rec-no{font-weight:900; color:var(--navy);}
+.rec-time{font-size:.8rem; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums;}
+.rec-badge{margin-left:auto; font-weight:900; font-size:.84rem; color:#fff; border-radius:8px; padding:3px 10px;}
+.rec-badge.ok{background:#0b8a4a;}
+.rec-badge.ng{background:#d62828;}
+.rec-memo{font-weight:800; font-size:.9rem; margin-top:4px; word-break:break-word;}
+.rec-vals{font-size:.86rem; font-weight:700; color:#2c4259; margin-top:3px; font-variant-numeric:tabular-nums;}
+.rec-vals b{font-weight:900;}
+.rec-sub{font-size:.76rem; font-weight:700; color:var(--muted); margin-top:2px;}
+.records-empty{font-weight:800; color:var(--muted); text-align:center; padding:16px 8px; background:#f4f8fd; border-radius:12px; border:2px dashed #b9cde4;}
+.records-actions{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;}
+#deleteAllBtn{background:#fff5f5; border-color:#f5b5b5; color:#b71c1c; flex:1 1 140px;}
+.confirm{display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:#fff5f5; border:2px solid #f5b5b5; border-radius:12px; padding:8px 10px; font-weight:800; color:#9b1c1c; font-size:.88rem; width:100%;}
+.confirm .btn{min-height:44px; padding:0 12px; font-size:.86rem;}
+#deleteYes{background:#d62828; border-color:#d62828; color:#fff;}
+footer{max-width:1120px; margin:14px auto 0; padding:0 14px; text-align:center; font-size:.76rem; color:var(--muted); font-weight:700;}
+@media (max-width:359px){
+  html{font-size:16px;}
+  .dpad{grid-template-columns:repeat(3,48px); grid-template-rows:repeat(3,48px);}
+  .formgrid{gap:8px;}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <h1>📏 갭 게이지 측정기</h1>
+    <p class="formula">전체 내폭(mm) = 기준 블록 길이(mm) + 남은 틈(mm)</p>
+    <ol class="steps" aria-label="사용 순서">
+      <li class="step s1 on" id="step1">1. 설정</li>
+      <li class="sep" aria-hidden="true">→</li>
+      <li class="step s2" id="step2">2. 사진·점 찍기</li>
+      <li class="sep" aria-hidden="true">→</li>
+      <li class="step s3" id="step3">3. 결과·기록</li>
+    </ol>
+  </div>
+</header>
+
+<main>
+<div class="cols">
+  <div class="col">
+
+    <section class="card" id="photoCard" aria-labelledby="photoTitle">
+      <h2 id="photoTitle"><span class="num">2</span> 사진 · 점 찍기</h2>
+      <div class="photo-btns">
+        <label class="btn primary file-btn">📷 카메라 촬영
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" aria-label="카메라로 촬영"></label>
+        <label class="btn file-btn">🖼️ 갤러리 선택
+          <input id="galleryInput" type="file" accept="image/*" aria-label="갤러리에서 사진 선택"></label>
+        <button type="button" class="btn sample" id="sampleBtn">✨ 테스트용 가상 사진으로 바로 해보기</button>
+      </div>
+      <div class="sample-note" id="sampleNote" hidden></div>
+      <div class="step-hint" id="stepHint" hidden></div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="stage" aria-label="측정 사진 캔버스"></canvas>
+        <canvas id="loupe" class="loupe" aria-hidden="true"></canvas>
+        <div class="empty-hint" id="emptyHint">
+          <div class="big">📷</div>
+          <div>사진을 불러오거나<br>✨ 테스트용 가상 사진을 눌러 시작하세요</div>
+          <div class="sub">사진은 폰 밖으로 나가지 않습니다 (이 기기에서만 계산)</div>
+        </div>
+      </div>
+
+      <div class="zoom-row">
+        <span class="lbl">확대</span>
+        <input id="zoomSlider" type="range" min="1" max="6" step="0.1" value="1" aria-label="확대 배율">
+        <span id="zoomVal">1.0x</span>
+        <button type="button" class="btn small" id="fitBtn">사진 맞춤</button>
+        <button type="button" class="btn small" id="focusBtn">🔍 선택 점 확대</button>
+        <button type="button" class="btn small" id="panBtn" aria-pressed="false">✋ 이동 모드</button>
+      </div>
+
+      <div class="chips" id="chips" aria-label="점 선택">
+        <button type="button" class="chip r" data-idx="0">R1<span>미지정</span></button>
+        <button type="button" class="chip r" data-idx="1">R2<span>미지정</span></button>
+        <button type="button" class="chip g" data-idx="2">G1<span>미지정</span></button>
+        <button type="button" class="chip g" data-idx="3">G2<span>미지정</span></button>
+      </div>
+
+      <div class="nudge" id="nudge">
+        <div class="nudge-left">
+          <div class="nudge-title">미세 이동 <span id="nudgeFor" style="color:#5a6b80;font-weight:800;font-size:.82rem"></span></div>
+          <div class="seg small" id="stepSeg" role="group" aria-label="이동 단위">
+            <button type="button" data-step="1" class="on">1 px</button>
+            <button type="button" data-step="0.2">0.2 px</button>
+          </div>
+          <div class="nudge-note">화살표를 길게 누르면 계속 이동합니다.</div>
+        </div>
+        <div class="dpad" id="dpad">
+          <span class="blank"></span>
+          <button type="button" data-dir="up" aria-label="위로 이동">▲</button>
+          <span class="blank"></span>
+          <button type="button" data-dir="left" aria-label="왼쪽으로 이동">◀</button>
+          <div class="center" id="dpadCenter">R1</div>
+          <button type="button" data-dir="right" aria-label="오른쪽으로 이동">▶</button>
+          <span class="blank"></span>
+          <button type="button" data-dir="down" aria-label="아래로 이동">▼</button>
+          <span class="blank"></span>
+        </div>
+      </div>
+
+      <div class="pt-actions">
+        <button type="button" class="btn" id="redoBtn">🎯 점 다시 찍기</button>
+        <button type="button" class="btn" id="undoBtn">↩ 한 단계 뒤로</button>
+        <button type="button" class="btn" id="resetPtsBtn">🗑 전체 초기화</button>
+      </div>
+
+      <button type="button" class="btn" id="autoBtn">🪄 자동으로 점 잡기 (실험 · 샘플/고대비 사진)</button>
+      <p class="tip">💡 정확한 측정을 위해 블록을 틈 한쪽 벽에 밀착하고, 폰을 정면으로 가까이에서 촬영하세요.</p>
+      <div class="status" id="statusMsg" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" id="settingsCard" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle"><span class="num">1</span> 설정</h2>
+      <div class="presets" id="presets" role="group" aria-label="프리셋">
+        <button type="button" class="preset on" data-preset="40">40mm 기본 (블록 38.00)</button>
+        <button type="button" class="preset" data-preset="100">100mm (블록 98.00)</button>
+        <button type="button" class="preset" data-preset="custom">직접 입력</button>
+      </div>
+      <div class="formgrid">
+        <label class="field" for="blockMm"><span class="lbl">기준 블록 길이 (mm)</span>
+          <input id="blockMm" type="number" inputmode="decimal" step="0.01" min="0.01" max="1000" value="38.00" autocomplete="off"></label>
+        <label class="field" for="refMm"><span class="lbl">기준 눈금 폭 (mm)</span>
+          <input id="refMm" type="number" inputmode="decimal" step="0.01" min="0.01" max="100" value="2.00" autocomplete="off"></label>
+        <label class="field" for="targetMm"><span class="lbl">목표 내폭 (mm)</span>
+          <input id="targetMm" type="number" inputmode="decimal" step="0.01" min="0.01" max="1000" value="40.00" autocomplete="off"></label>
+        <label class="field" for="tolMm"><span class="lbl">허용 공차 (±mm)</span>
+          <input id="tolMm" type="number" inputmode="decimal" step="0.01" min="0" max="10" value="0.10" autocomplete="off"></label>
+        <label class="field full" for="memo"><span class="lbl">부품/시료 메모 (선택)</span>
+          <input id="memo" type="text" maxlength="60" placeholder="예: 고객사 A - 1번품" autocomplete="off"></label>
+      </div>
+      <div class="range-banner" id="rangeBanner">합격 범위: <b>39.90 ~ 40.10 mm</b> (±0.10)</div>
+      <div class="mode-row">
+        <span class="lbl">측정 모드</span>
+        <div class="seg" id="modeSeg" role="group" aria-label="측정 모드">
+          <button type="button" data-mode="line" class="on">↗ 직선 거리</button>
+          <button type="button" data-mode="x">↔ 수평(X축) 거리</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="resultCard" aria-labelledby="resultTitle">
+      <h2 id="resultTitle"><span class="num">3</span> 측정 결과</h2>
+      <div class="result-empty" id="resultEmpty">4개의 점(R1 · R2 · G1 · G2)을 모두 찍으면<br>결과가 표시됩니다.</div>
+      <div id="resultBody" hidden>
+        <div class="result-top">
+          <div>
+            <div class="rk">전체 내폭</div>
+            <div class="total" id="totalVal">0.00<span> mm</span></div>
+          </div>
+          <div class="verdict ok" id="verdict">OK</div>
+        </div>
+        <div class="devline" id="devLine"></div>
+        <div class="devrange" id="devRange"></div>
+        <div class="devmsg ok" id="devMsg"></div>
+        <div class="detail">
+          <div class="drow"><span>기준 블록 길이</span><b id="dBlock">—</b></div>
+          <div class="drow"><span>측정된 빈 틈</span><b id="dGap">—</b></div>
+          <div class="drow"><span>픽셀 비율 (px/mm)</span><b id="dPxmm">—</b></div>
+          <div class="drow"><span>1픽셀당 크기 (µm)</span><b id="dUm">—</b></div>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn" id="saveRecordBtn">💾 이 결과 기록하기</button>
+          <button type="button" class="btn" id="savePngBtn">🖼 증빙 사진 저장 (PNG)</button>
+          <button type="button" class="btn" id="csvBtn">📊 엑셀용 CSV 다운로드</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="recordsCard" aria-labelledby="recordsTitle">
+      <h2 id="recordsTitle">🗂 측정 기록 · 통계</h2>
+      <div class="stats" id="stats">
+        <div class="stat"><div class="k">총 측정수</div><div class="v" id="stCount">0</div></div>
+        <div class="stat ok"><div class="k">OK</div><div class="v" id="stOk">0</div></div>
+        <div class="stat ng"><div class="k">NG</div><div class="v" id="stNg">0</div></div>
+        <div class="stat"><div class="k">평균</div><div class="v" id="stAvg">—</div></div>
+        <div class="stat"><div class="k">최소</div><div class="v" id="stMin">—</div></div>
+        <div class="stat"><div class="k">최대</div><div class="v" id="stMax">—</div></div>
+      </div>
+      <div class="records-empty" id="recordsEmpty">아직 기록이 없습니다.<br>측정을 마치고 💾 이 결과 기록하기를 누르면 여기에 쌓입니다.</div>
+      <div id="recordsList"></div>
+      <div class="records-actions">
+        <button type="button" class="btn" id="deleteAllBtn">🧹 기록 전체 삭제</button>
+        <div class="confirm" id="deleteConfirm" hidden>
+          <span>정말 모든 기록을 삭제할까요? 되돌릴 수 없습니다.</span>
+          <button type="button" class="btn" id="deleteYes">예, 삭제</button>
+          <button type="button" class="btn" id="deleteNo">취소</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer>갭 게이지 측정기 · 무료 도구 · 사진과 기록은 이 기기(브라우저) 안에만 저장됩니다.</footer>
+
+<script>
+(function(){
+'use strict';
+
+var LS_SET='gapgauge.settings.v1', LS_REC='gapgauge.records.v1';
+var LABELS=['R1','R2','G1','G2'];
+var COLORS=['#1c7ed6','#1c7ed6','#f76707','#f76707'];
+var HINTS=[
+  'R1 · 기준 눈금의 왼쪽 끝을 찍으세요 (파란 점)',
+  'R2 · 기준 눈금의 오른쪽 끝을 찍으세요 (파란 점)',
+  'G1 · 빈 틈의 왼쪽 끝(블록 끝면)을 찍으세요 (주황 점)',
+  'G2 · 빈 틈의 오른쪽 끝(벽면)을 찍으세요 (주황 점)'
+];
+var SAMPLE_ANSWER='40.07 mm (기준 블록 38.00 mm + 빈 틈 2.07 mm)';
+
+function $(id){ return document.getElementById(id); }
+
+var stage=$('stage'), stageWrap=$('stageWrap'), loupe=$('loupe');
+var cameraInput=$('cameraInput'), galleryInput=$('galleryInput');
+var sampleBtn=$('sampleBtn'), sampleNote=$('sampleNote'), emptyHint=$('emptyHint'), stepHint=$('stepHint');
+var zoomSlider=$('zoomSlider'), zoomVal=$('zoomVal'), fitBtn=$('fitBtn'), focusBtn=$('focusBtn'), panBtn=$('panBtn');
+var chips=$('chips'), dpad=$('dpad'), dpadCenter=$('dpadCenter'), nudgeFor=$('nudgeFor'), stepSeg=$('stepSeg');
+var redoBtn=$('redoBtn'), undoBtn=$('undoBtn'), resetPtsBtn=$('resetPtsBtn'), autoBtn=$('autoBtn'), statusMsg=$('statusMsg');
+var blockMmIn=$('blockMm'), refMmIn=$('refMm'), targetMmIn=$('targetMm'), tolMmIn=$('tolMm'), memoIn=$('memo');
+var rangeBanner=$('rangeBanner'), presetsBox=$('presets'), modeSeg=$('modeSeg');
+var resultEmpty=$('resultEmpty'), resultBody=$('resultBody'), totalVal=$('totalVal'), verdictEl=$('verdict');
+var devLine=$('devLine'), devRange=$('devRange'), devMsg=$('devMsg'), dBlock=$('dBlock'), dGap=$('dGap'), dPxmm=$('dPxmm'), dUm=$('dUm');
+var saveRecordBtn=$('saveRecordBtn'), savePngBtn=$('savePngBtn'), csvBtn=$('csvBtn');
+var stCount=$('stCount'), stOk=$('stOk'), stNg=$('stNg'), stAvg=$('stAvg'), stMin=$('stMin'), stMax=$('stMax');
+var recordsList=$('recordsList'), recordsEmpty=$('recordsEmpty'), deleteAllBtn=$('deleteAllBtn'), deleteConfirm=$('deleteConfirm'), deleteYes=$('deleteYes'), deleteNo=$('deleteNo');
+var step1=$('step1'), step2=$('step2'), step3=$('step3');
+
+var state={
+  blockMm:38, refMm:2, targetMm:40, tolMm:0.10, mode:'line', memo:'',
+  img:null, imgW:0, imgH:0, imgName:'', isSample:false,
+  pts:[null,null,null,null], history:[], active:0,
+  zoom:1, cx:0, cy:0, panMode:false, step:1,
+  preview:null, lastRes:null, lastVerdict:null,
+  records:[],
+  view:{vw:0, vh:0, dpr:1}
+};
+var objectUrl=null;
+var pendingPlace=false;
+
+/* ---------- utilities ---------- */
+function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function fmtDateTime(ts){ var d=new Date(ts); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()); }
+function fileStamp(ts){ var d=new Date(ts||Date.now()); return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes())+pad2(d.getSeconds()); }
+function fmtSigned(v){ return (v>=0?'+':'-')+Math.abs(v).toFixed(2); }
+function setStatus(t){ statusMsg.textContent=t||''; }
+
+/* ---------- settings persistence ---------- */
+function loadSettings(){
+  try{
+    var raw=localStorage.getItem(LS_SET); if(!raw) return;
+    var o=JSON.parse(raw); if(!o||typeof o!=='object') return;
+    if(isFinite(o.blockMm)&&o.blockMm>0&&o.blockMm<=1000) state.blockMm=+o.blockMm;
+    if(isFinite(o.refMm)&&o.refMm>0&&o.refMm<=100) state.refMm=+o.refMm;
+    if(isFinite(o.targetMm)&&o.targetMm>0&&o.targetMm<=1000) state.targetMm=+o.targetMm;
+    if(isFinite(o.tolMm)&&o.tolMm>=0&&o.tolMm<=10) state.tolMm=+o.tolMm;
+    if(o.mode==='x'||o.mode==='line') state.mode=o.mode;
+    if(typeof o.memo==='string') state.memo=o.memo.slice(0,60);
+  }catch(e){}
+}
+function saveSettings(){
+  try{ localStorage.setItem(LS_SET, JSON.stringify({blockMm:state.blockMm, refMm:state.refMm, targetMm:state.targetMm, tolMm:state.tolMm, mode:state.mode, memo:state.memo})); }catch(e){}
+}
+function loadRecords(){
+  try{
+    var raw=localStorage.getItem(LS_REC); if(!raw) return;
+    var arr=JSON.parse(raw); if(!Array.isArray(arr)) return;
+    state.records=arr.filter(function(r){ return r&&typeof r==='object'&&isFinite(r.totalMm)&&isFinite(r.id); });
+  }catch(e){ state.records=[]; }
+}
+function saveRecords(){
+  try{ localStorage.setItem(LS_REC, JSON.stringify(state.records)); }catch(e){ setStatus('기록을 저장하지 못했습니다 (저장 공간 부족).'); }
+}
+
+function readSettingsInputs(){
+  var v=parseFloat(String(blockMmIn.value).replace(',','.'));
+  if(isFinite(v)&&v>0&&v<=1000) state.blockMm=v;
+  v=parseFloat(String(refMmIn.value).replace(',','.'));
+  if(isFinite(v)&&v>0&&v<=100) state.refMm=v;
+  v=parseFloat(String(targetMmIn.value).replace(',','.'));
+  if(isFinite(v)&&v>0&&v<=1000) state.targetMm=v;
+  v=parseFloat(String(tolMmIn.value).replace(',','.'));
+  if(isFinite(v)&&v>=0&&v<=10) state.tolMm=v;
+  state.memo=String(memoIn.value||'').slice(0,60);
+  saveSettings(); renderSettingsUI(); updateResult(); updateStepHint();
+}
+
+function renderSettingsUI(){
+  rangeBanner.innerHTML='합격 범위: <b>'+ (state.targetMm-state.tolMm).toFixed(2) +' ~ '+ (state.targetMm+state.tolMm).toFixed(2) +' mm</b> (±'+state.tolMm.toFixed(2)+')';
+  var is40=Math.abs(state.blockMm-38)<1e-6 && Math.abs(state.targetMm-40)<1e-6;
+  var is100=Math.abs(state.blockMm-98)<1e-6 && Math.abs(state.targetMm-100)<1e-6;
+  var btns=presetsBox.querySelectorAll('button[data-preset]');
+  for(var i=0;i<btns.length;i++){
+    var p=btns[i].getAttribute('data-preset');
+    var on=(p==='40'&&is40)||(p==='100'&&is100)||(p==='custom'&&!is40&&!is100);
+    btns[i].classList.toggle('on', on);
+  }
+  var mb=modeSeg.querySelectorAll('button[data-mode]');
+  for(var j=0;j<mb.length;j++){ mb[j].classList.toggle('on', mb[j].getAttribute('data-mode')===state.mode); }
+}
+
+/* ---------- view / canvas ---------- */
+function fitScale(){
+  if(!state.img||!state.view.vw||!state.view.vh) return 1;
+  return Math.min(state.view.vw/state.imgW, state.view.vh/state.imgH);
+}
+function viewScale(){ return fitScale()*state.zoom; }
+function imgToScreen(ix,iy){
+  var s=viewScale();
+  return {x:(ix-state.cx)*s + state.view.vw/2, y:(iy-state.cy)*s + state.view.vh/2};
+}
+function screenToImg(sx,sy){
+  var s=viewScale();
+  return {x:(sx-state.view.vw/2)/s + state.cx, y:(sy-state.view.vh/2)/s + state.cy};
+}
+function clampCenter(){
+  if(!state.img) return;
+  var s=viewScale(); if(!s) return;
+  var hw=state.view.vw/(2*s), hh=state.view.vh/(2*s);
+  if(state.imgW<=2*hw) state.cx=state.imgW/2; else state.cx=clamp(state.cx, hw, state.imgW-hw);
+  if(state.imgH<=2*hh) state.cy=state.imgH/2; else state.cy=clamp(state.cy, hh, state.imgH-hh);
+}
+function syncStage(){
+  var rect=stageWrap.getBoundingClientRect();
+  var dpr=Math.min(window.devicePixelRatio||1, 2.5);
+  var cw=Math.max(1, Math.round(rect.width)), ch=Math.max(1, Math.round(rect.height));
+  if(state.view.vw!==cw||state.view.vh!==ch||state.view.dpr!==dpr){
+    state.view.vw=cw; state.view.vh=ch; state.view.dpr=dpr;
+    stage.width=Math.round(cw*dpr); stage.height=Math.round(ch*dpr);
+    clampCenter();
+  }
+  drawStage();
+}
+function adjustStageHeight(){
+  if(!state.img){ stageWrap.style.height=''; return; }
+  var w=stageWrap.clientWidth||360;
+  var h=Math.round(w*state.imgH/state.imgW);
+  var maxH=Math.max(280, Math.min(Math.round(window.innerHeight*0.62), 560));
+  h=clamp(h, 230, maxH);
+  stageWrap.style.height=h+'px';
+}
+
+function roundRectPath(g,x,y,w,h,r){
+  r=Math.min(r, w/2, h/2);
+  g.beginPath();
+  g.moveTo(x+r,y); g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y); g.closePath();
+}
+function drawSeg(g, a, b, color){
+  if(!a||!b) return;
+  g.lineCap='round';
+  g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=7;
+  g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+  g.strokeStyle=color; g.lineWidth=3.6;
+  g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+  g.lineCap='butt';
+}
+function drawMarker(g, p, idx, selected, vw, vh){
+  var color=COLORS[idx];
+  if(selected){
+    g.beginPath(); g.arc(p.x,p.y,14.5,0,Math.PI*2);
+    g.strokeStyle='#ffd43b'; g.lineWidth=3.5; g.stroke();
+  }
+  g.beginPath(); g.arc(p.x,p.y,9,0,Math.PI*2);
+  g.fillStyle=color; g.fill();
+  g.lineWidth=2.6; g.strokeStyle='#ffffff'; g.stroke();
+  // label pill: R1/G1 to the left, R2/G2 to the right so close pairs stay readable
+  var label=LABELS[idx];
+  g.font='900 13px system-ui, sans-serif';
+  var tw=g.measureText(label).width;
+  var pw=tw+12, ph=20;
+  var leftSide=(idx===0||idx===2);
+  var lx=leftSide?(p.x-12-pw):(p.x+12);
+  if(lx<4) lx=p.x+12;
+  if(lx+pw>vw-4) lx=p.x-12-pw;
+  if(lx<4) lx=4;
+  var ly=p.y-29;
+  if(ly<4) ly=p.y+12;
+  if(ly+ph>vh-4) ly=vh-4-ph;
+  roundRectPath(g,lx,ly,pw,ph,6);
+  g.fillStyle='rgba(13,27,46,.88)'; g.fill();
+  g.fillStyle='#ffffff'; g.textAlign='left'; g.textBaseline='middle';
+  g.fillText(label, lx+6, ly+ph/2+1);
+}
+
+function drawStage(){
+  var vw=state.view.vw, vh=state.view.vh, dpr=state.view.dpr;
+  if(!vw||!vh) return;
+  var ctx=stage.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,vw,vh);
+  var bg=ctx.createLinearGradient(0,0,0,vh);
+  bg.addColorStop(0,'#13263d'); bg.addColorStop(1,'#0a1829');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,vw,vh);
+  if(!state.img) return;
+  var s=viewScale();
+  var dx=vw/2 - state.cx*s, dy=vh/2 - state.cy*s;
+  ctx.save();
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(state.img, 0,0,state.imgW,state.imgH, dx,dy, state.imgW*s, state.imgH*s);
+  ctx.restore();
+  var sp=[null,null,null,null];
+  for(var i=0;i<4;i++){ if(state.pts[i]) sp[i]=imgToScreen(state.pts[i].x, state.pts[i].y); }
+  drawSeg(ctx, sp[0], sp[1], '#2f9bff');
+  drawSeg(ctx, sp[2], sp[3], '#ff8a1f');
+  if(state.preview){
+    var pp=imgToScreen(state.preview.x, state.preview.y);
+    ctx.beginPath(); ctx.arc(pp.x,pp.y,9,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.28)'; ctx.fill();
+    ctx.setLineDash([4,4]); ctx.lineWidth=2; ctx.strokeStyle='#ffffff'; ctx.stroke(); ctx.setLineDash([]);
+  }
+  for(var k=0;k<4;k++){
+    if(!sp[k]) continue;
+    drawMarker(ctx, sp[k], k, k===state.active, vw, vh);
+  }
+}
+
+function hideLoupe(){ loupe.style.display='none'; }
+function crosshair(g,size){
+  var c=size/2, gap=7;
+  g.beginPath();
+  g.moveTo(0,c); g.lineTo(c-gap,c);
+  g.moveTo(c+gap,c); g.lineTo(size,c);
+  g.moveTo(c,0); g.lineTo(c,c-gap);
+  g.moveTo(c,c+gap); g.lineTo(c,size);
+  g.stroke();
+}
+function showLoupe(sx, sy){
+  if(!state.img) return;
+  var vw=state.view.vw, vh=state.view.vh, dpr=state.view.dpr;
+  var size=156;
+  if(loupe.width!==Math.round(size*dpr)){ loupe.width=Math.round(size*dpr); loupe.height=Math.round(size*dpr); }
+  loupe.style.width=size+'px'; loupe.style.height=size+'px';
+  var left=sx-size/2, top=sy-size-34;
+  if(top<6) top=sy+34;
+  var full=size+8; // + border 4px each side (content-box)
+  left=clamp(left, 6, Math.max(6, vw-full-6));
+  top=clamp(top, 6, Math.max(6, vh-full-6));
+  loupe.style.left=left+'px'; loupe.style.top=top+'px'; loupe.style.display='block';
+  var g=loupe.getContext('2d');
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,size,size);
+  var ip=screenToImg(sx,sy);
+  var s=viewScale();
+  var mag=6;
+  var srcHalf=(size/2)/(s*mag);
+  g.save();
+  g.beginPath(); g.arc(size/2,size/2,size/2-0.5,0,Math.PI*2); g.clip();
+  g.fillStyle='#0b1b2e'; g.fillRect(0,0,size,size);
+  g.imageSmoothingEnabled=false;
+  try{ g.drawImage(state.img, ip.x-srcHalf, ip.y-srcHalf, srcHalf*2, srcHalf*2, 0,0,size,size); }catch(err){}
+  var k=s*mag;
+  for(var i=0;i<4;i++){
+    var p=state.pts[i]; if(!p) continue;
+    var dx=size/2+(p.x-ip.x)*k, dy=size/2+(p.y-ip.y)*k;
+    if(dx<-12||dx>size+12||dy<-12||dy>size+12) continue;
+    g.beginPath(); g.arc(dx,dy,7,0,Math.PI*2);
+    g.fillStyle=COLORS[i]; g.fill(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke();
+  }
+  g.strokeStyle='rgba(0,0,0,.7)'; g.lineWidth=3.5; crosshair(g,size);
+  g.strokeStyle='#ff3b30'; g.lineWidth=1.5; crosshair(g,size);
+  g.restore();
+}
+
+/* ---------- computation & result ---------- */
+function computeResult(){
+  var r1=state.pts[0], r2=state.pts[1], g1=state.pts[2], g2=state.pts[3];
+  if(!r1||!r2||!g1||!g2) return null;
+  var refPx, gapPx;
+  if(state.mode==='x'){
+    refPx=Math.abs(r2.x-r1.x); gapPx=Math.abs(g2.x-g1.x);
+  } else {
+    refPx=Math.hypot(r2.x-r1.x, r2.y-r1.y); gapPx=Math.hypot(g2.x-g1.x, g2.y-g1.y);
+  }
+  if(!(refPx>0.0001)) return null;
+  var pxPerMm=refPx/state.refMm;
+  var gapMm=gapPx/pxPerMm;
+  var totalMm=state.blockMm+gapMm;
+  var dev=totalMm-state.targetMm;
+  var ok=Math.abs(dev)<=state.tolMm+1e-9;
+  return {refPx:refPx, gapPx:gapPx, pxPerMm:pxPerMm, gapMm:gapMm, totalMm:totalMm, dev:dev, ok:ok, umPerPx:1000/pxPerMm};
+}
+
+var audioCtx=null;
+function tone(freq, start, dur, type, vol){
+  try{
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(vol, start+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(start); o.stop(start+dur+0.02);
+  }catch(e){}
+}
+function feedback(ok){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){
+      if(!audioCtx) audioCtx=new AC();
+      if(audioCtx.state==='suspended'){ audioCtx.resume(); }
+      var t=audioCtx.currentTime+0.01;
+      if(ok){ tone(880,t,0.09,'sine',0.18); tone(1318.5,t+0.1,0.13,'sine',0.18); }
+      else { tone(220,t,0.2,'square',0.12); tone(164.8,t+0.24,0.3,'square',0.12); }
+    }
+  }catch(e){}
+  try{ if(navigator.vibrate){ navigator.vibrate(ok?[40]:[70,60,140]); } }catch(e){}
+}
+
+function updateResult(){
+  var res=computeResult();
+  state.lastRes=res;
+  if(!res){
+    resultEmpty.hidden=false; resultBody.hidden=true;
+    state.lastVerdict=null;
+  } else {
+    resultEmpty.hidden=true; resultBody.hidden=false;
+    totalVal.innerHTML=res.totalMm.toFixed(2)+'<span> mm</span>';
+    verdictEl.textContent=res.ok?'OK':'NG';
+    verdictEl.className='verdict '+(res.ok?'ok':'ng');
+    devLine.innerHTML='편차 <b>'+fmtSigned(res.dev)+' mm</b>';
+    devRange.textContent='합격 범위 '+ (state.targetMm-state.tolMm).toFixed(2) +' ~ '+ (state.targetMm+state.tolMm).toFixed(2) +' mm';
+    if(res.ok){ devMsg.textContent='✅ 허용 공차 안입니다. 합격(OK)'; devMsg.className='devmsg ok'; }
+    else { devMsg.textContent='⚠ 허용 공차를 벗어났습니다! 불합격(NG)'; devMsg.className='devmsg ng'; }
+    dBlock.textContent=state.blockMm.toFixed(2)+' mm';
+    dGap.textContent=res.gapMm.toFixed(2)+' mm';
+    dPxmm.textContent=res.pxPerMm.toFixed(2)+' px/mm';
+    dUm.textContent=res.umPerPx.toFixed(1)+' µm';
+    if(state.lastVerdict!==res.ok){
+      state.lastVerdict=res.ok;
+      feedback(res.ok);
+    }
+  }
+  updateStepBadges();
+}
+
+function updateStepBadges(){
+  var hasImg=!!state.img;
+  var all=state.pts[0]&&state.pts[1]&&state.pts[2]&&state.pts[3];
+  step1.classList.toggle('on', !hasImg);
+  step2.classList.toggle('on', hasImg&&!all);
+  step3.classList.toggle('on', !!all);
+}
+
+function updateStepHint(){
+  var t='', cls='step-hint';
+  if(state.img){
+    var placedCount=0; for(var i=0;i<4;i++){ if(state.pts[i]) placedCount++; }
+    var a=state.active;
+    var remaining=[]; for(var j=0;j<4;j++){ if(!state.pts[j]) remaining.push(j); }
+    if(placedCount===0 && !state.pts[a]){
+      t=HINTS[a];
+    } else if(!state.pts[a]){
+      t=HINTS[a];
+    } else if(remaining.length){
+      t=LABELS[a]+' 다시 찍기 — 사진을 누르세요 (아직 안 찍은 점: '+remaining.map(function(i){return LABELS[i];}).join(', ')+')';
+    } else {
+      t='✅ 4개 점 완료 · 바꿀 점을 칩으로 고른 뒤 사진을 다시 누르거나 화살표로 미세 조정하세요';
+      cls+=' done';
+    }
+    if(!state.pts[a]) cls+=(a<2?' r':' g');
+    else if(remaining.length) cls+=(a<2?' r':' g');
+  }
+  stepHint.textContent=t;
+  if(!t){ stepHint.hidden=true; stepHint.className='step-hint'; }
+  else { stepHint.hidden=false; stepHint.className=cls; }
+}
+
+function updateChips(){
+  var list=chips.querySelectorAll('.chip');
+  for(var i=0;i<list.length;i++){
+    var el=list[i], idx=+el.getAttribute('data-idx'), p=state.pts[idx];
+    el.classList.toggle('on', idx===state.active);
+    el.classList.toggle('placed', !!p);
+    var sp=el.querySelector('span');
+    if(p){ el.setAttribute('data-x', p.x.toFixed(3)); el.setAttribute('data-y', p.y.toFixed(3)); sp.textContent=p.x.toFixed(1)+', '+p.y.toFixed(1)+' px'; }
+    else { el.removeAttribute('data-x'); el.removeAttribute('data-y'); sp.textContent='미지정'; }
+  }
+  dpadCenter.textContent=LABELS[state.active];
+  dpadCenter.style.color=(state.active<2?'#1c7ed6':'#e8590c');
+  nudgeFor.textContent='(' + LABELS[state.active] + ' 점)';
+  emptyHint.hidden=!!state.img;
+}
+
+function updateAll(){
+  updateStepBadges();
+  updateChips();
+  updateStepHint();
+  updateResult();
+  drawStage();
+}
+
+/* ---------- points ---------- */
+function placePoint(ix, iy){
+  if(!state.img) return;
+  ix=clamp(ix, 0, state.imgW); iy=clamp(iy, 0, state.imgH);
+  var idx=state.active;
+  state.pts[idx]={x:ix, y:iy};
+  state.history=state.history.filter(function(i){ return i!==idx; });
+  state.history.push(idx);
+  var next=-1;
+  for(var k=1;k<=4;k++){ var t=(idx+k)%4; if(!state.pts[t]){ next=t; break; } }
+  state.active=(next!==-1)?next:idx;
+  updateAll();
+  setStatus(LABELS[idx]+' 위치를 찍었습니다 ('+ix.toFixed(1)+', '+iy.toFixed(1)+' px).');
+}
+function nudgeDir(dir){
+  if(!state.img){ setStatus('먼저 사진을 불러와 주세요.'); return; }
+  var p=state.pts[state.active];
+  if(!p){ setStatus(LABELS[state.active]+' 점이 아직 없습니다. 먼저 사진을 눌러 점을 찍어 주세요.'); return; }
+  var st=state.step, dx=0, dy=0;
+  if(dir==='left') dx=-st; else if(dir==='right') dx=st; else if(dir==='up') dy=-st; else if(dir==='down') dy=st;
+  p.x=clamp(p.x+dx, 0, state.imgW);
+  p.y=clamp(p.y+dy, 0, state.imgH);
+  updateAll();
+}
+
+/* ---------- pointer handling ---------- */
+var activePointers=new Map();
+var gesture=null;
+
+function stagePos(e){
+  var r=stage.getBoundingClientRect();
+  return {x:e.clientX-r.left, y:e.clientY-r.top};
+}
+stage.addEventListener('pointerdown', function(e){
+  if(!state.img) return;
+  e.preventDefault();
+  try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+  var pos=stagePos(e);
+  activePointers.set(e.pointerId, pos);
+  if(activePointers.size===1){
+    if(state.panMode){
+      gesture={type:'pan', last:pos};
+    } else {
+      gesture={type:'pick', cur:pos};
+      state.preview=screenToImg(pos.x, pos.y);
+      showLoupe(pos.x, pos.y); drawStage();
+    }
+  } else if(activePointers.size===2){
+    if(gesture&&gesture.type==='pick'){ gesture=null; state.preview=null; hideLoupe(); drawStage(); }
+    var arr=Array.from(activePointers.values());
+    var mid={x:(arr[0].x+arr[1].x)/2, y:(arr[0].y+arr[1].y)/2};
+    var dist=Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y);
+    gesture={type:'pinch', startDist:Math.max(1,dist), startZoom:state.zoom, imgAt:screenToImg(mid.x, mid.y)};
+  }
+});
+stage.addEventListener('pointermove', function(e){
+  if(!activePointers.has(e.pointerId)) return;
+  var pos=stagePos(e);
+  activePointers.set(e.pointerId, pos);
+  if(!gesture) return;
+  if(gesture.type==='pick'){
+    if(activePointers.size!==1) return;
+    gesture.cur=pos;
+    state.preview=screenToImg(pos.x, pos.y);
+    showLoupe(pos.x, pos.y); drawStage();
+  } else if(gesture.type==='pan'){
+    var s=viewScale();
+    state.cx-=(pos.x-gesture.last.x)/s;
+    state.cy-=(pos.y-gesture.last.y)/s;
+    gesture.last=pos;
+    clampCenter(); drawStage();
+  } else if(gesture.type==='pinch'&&activePointers.size>=2){
+    var arr=Array.from(activePointers.values());
+    var mid={x:(arr[0].x+arr[1].x)/2, y:(arr[0].y+arr[1].y)/2};
+    var dist=Math.max(1, Math.hypot(arr[0].x-arr[1].x, arr[0].y-arr[1].y));
+    var nz=clamp(gesture.startZoom*dist/gesture.startDist, 1, 6);
+    state.zoom=nz;
+    zoomSlider.value=String(Math.round(nz*10)/10);
+    zoomVal.textContent=nz.toFixed(1)+'x';
+    var s2=viewScale();
+    state.cx=gesture.imgAt.x-(mid.x-state.view.vw/2)/s2;
+    state.cy=gesture.imgAt.y-(mid.y-state.view.vh/2)/s2;
+    clampCenter(); drawStage();
+  }
+});
+function endPointer(e, canceled){
+  if(!activePointers.has(e.pointerId)) return;
+  activePointers.delete(e.pointerId);
+  try{ stage.releasePointerCapture(e.pointerId); }catch(err){}
+  if(gesture&&gesture.type==='pick'&&!canceled&&activePointers.size===0){
+    var pt=screenToImg(gesture.cur.x, gesture.cur.y);
+    gesture=null; state.preview=null; hideLoupe();
+    placePoint(pt.x, pt.y);
+  } else if(activePointers.size===0){
+    gesture=null; state.preview=null; hideLoupe(); drawStage();
+  }
+}
+stage.addEventListener('pointerup', function(e){ endPointer(e,false); });
+stage.addEventListener('pointercancel', function(e){ endPointer(e,true); });
+
+stage.addEventListener('wheel', function(e){
+  if(!state.img) return;
+  e.preventDefault();
+  var pos=stagePos(e);
+  var before=screenToImg(pos.x, pos.y);
+  var nz=clamp(state.zoom*(e.deltaY<0?1.15:1/1.15), 1, 6);
+  state.zoom=nz;
+  zoomSlider.value=String(Math.round(nz*10)/10);
+  zoomVal.textContent=nz.toFixed(1)+'x';
+  var s=viewScale();
+  state.cx=before.x-(pos.x-state.view.vw/2)/s;
+  state.cy=before.y-(pos.y-state.view.vh/2)/s;
+  clampCenter(); drawStage();
+}, {passive:false});
+
+/* ---------- photo input ---------- */
+function resetPoints(){
+  state.pts=[null,null,null,null];
+  state.history=[]; state.active=0; state.preview=null; state.lastVerdict=null;
+}
+function setImage(img, name, isSample, note){
+  state.img=img;
+  state.imgW=img.naturalWidth||img.width;
+  state.imgH=img.naturalHeight||img.height;
+  state.imgName=name||'';
+  state.isSample=!!isSample;
+  resetPoints();
+  state.zoom=1; state.cx=state.imgW/2; state.cy=state.imgH/2;
+  zoomSlider.value='1'; zoomVal.textContent='1.0x';
+  state.panMode=false; panBtn.classList.remove('on'); panBtn.setAttribute('aria-pressed','false'); panBtn.textContent='✋ 이동 모드';
+  stage.classList.remove('panning');
+  if(isSample){
+    sampleNote.hidden=false;
+    sampleNote.textContent='✨ 테스트용 가상 사진입니다. 실제 정답은 '+SAMPLE_ANSWER+'입니다. 파란 눈금 두 줄(R1·R2)과 블록 오른쪽 빈 틈 양끝(G1·G2)을 찍어 보세요. 길게 누르며 움직이면 6배 루페가 뜹니다.';
+  } else {
+    sampleNote.hidden=true; sampleNote.textContent='';
+  }
+  clampCenter();
+  updateAll();
+  adjustStageHeight();
+  syncStage();
+  setStatus('사진을 불러왔습니다 ('+state.imgW+'×'+state.imgH+'). '+note);
+}
+function loadFromFile(file){
+  if(!file) return;
+  if(!/^image\//i.test(file.type||'')){ setStatus('이미지 파일만 불러올 수 있습니다.'); return; }
+  if(objectUrl){ try{ URL.revokeObjectURL(objectUrl); }catch(e){} objectUrl=null; }
+  var url=URL.createObjectURL(file);
+  objectUrl=url;
+  var img=new Image();
+  img.onload=function(){
+    if(!img.naturalWidth||!img.naturalHeight){ setStatus('사진을 읽지 못했습니다. 다른 사진을 선택해 주세요.'); return; }
+    setImage(img, file.name||'사진', false, 'R1부터 차례대로 점을 찍어 주세요.');
+  };
+  img.onerror=function(){ setStatus('사진을 불러오지 못했습니다. 다른 사진을 선택해 주세요.'); };
+  img.src=url;
+}
+cameraInput.addEventListener('change', function(){ if(cameraInput.files&&cameraInput.files[0]) loadFromFile(cameraInput.files[0]); cameraInput.value=''; });
+galleryInput.addEventListener('change', function(){ if(galleryInput.files&&galleryInput.files[0]) loadFromFile(galleryInput.files[0]); galleryInput.value=''; });
+
+/* ---------- test sample photo (1600x900, 25 px/mm, answer 40.07 mm) ---------- */
+function makeSampleCanvas(){
+  var W=1600, H=900, S=25; // px per mm
+  var c=document.createElement('canvas'); c.width=W; c.height=H;
+  var g=c.getContext('2d');
+  var bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#f2f6fb'); bg.addColorStop(1,'#e2ebf5');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+
+  var left=320, blockLen=38*S, gapW=2.07*S;
+  var blockRight=left+blockLen;     // 1270
+  var wallInner=blockRight+gapW;    // 1321.75
+  var wallOuter=wallInner+60;       // 1381.75
+  var brLeft=left-60;               // 260
+  var topOut=200, topIn=260, botIn=650, botOut=710;
+  var bTop=320, bBot=590;
+
+  // ㄷ bracket (steel): top bar, bottom bar, left wall
+  var steel=g.createLinearGradient(0,topOut,0,botOut);
+  steel.addColorStop(0,'#4d6480'); steel.addColorStop(.5,'#33485e'); steel.addColorStop(1,'#26384a');
+  g.fillStyle=steel;
+  g.fillRect(brLeft, topOut, wallOuter-brLeft, topIn-topOut);
+  g.fillRect(brLeft, botIn, wallOuter-brLeft, botOut-botIn);
+  g.fillRect(brLeft, topOut, left-brLeft, botOut-topOut);
+
+  // cavity (bright) and remaining gap (pale yellow)
+  g.fillStyle='#f8fbff'; g.fillRect(left, topIn, wallInner-left, botIn-topIn);
+  g.fillStyle='#fff0a8'; g.fillRect(blockRight, topIn, gapW, botIn-topIn);
+
+  // mating part (bronze) on the right — drawn over the cavity so its inner face is exactly at wallInner
+  var bronze=g.createLinearGradient(wallInner,0,wallOuter,0);
+  bronze.addColorStop(0,'#b06a25'); bronze.addColorStop(.55,'#8f5219'); bronze.addColorStop(1,'#6f3f11');
+  g.fillStyle=bronze; g.fillRect(wallInner, topOut, wallOuter-wallInner, botOut-topOut);
+
+  // gauge block 38.00 mm
+  var silver=g.createLinearGradient(0,bTop,0,bBot);
+  silver.addColorStop(0,'#f7fafc'); silver.addColorStop(.45,'#dde5ee'); silver.addColorStop(1,'#c3cedb');
+  g.fillStyle=silver; g.fillRect(left,bTop,blockLen,bBot-bTop);
+  g.lineWidth=3; g.strokeStyle='#1d2b3a';
+  g.strokeRect(left, bTop, blockLen, bBot-bTop);
+
+  // reference scale: two 4 px dark lines, centers at x=360 and x=410 (50 px = 2.00 mm)
+  g.fillStyle='#15212e';
+  g.fillRect(358, 332, 4, 138);
+  g.fillRect(408, 332, 4, 138);
+
+  // labels
+  g.textBaseline='alphabetic';
+  g.textAlign='left';
+  g.fillStyle='#14243a'; g.font='900 46px system-ui, sans-serif';
+  g.fillText('테스트용 가상 사진 (실제 정답 40.07 mm)', 56, 86);
+  g.fillStyle='#3b5673'; g.font='700 28px system-ui, sans-serif';
+  g.fillText('왼쪽 벽에 기준 블록(38.00 mm)을 밀착 · 오른쪽 빈 틈은 2.07 mm', 56, 128);
+
+  g.textAlign='center';
+  g.fillStyle='#a34e00'; g.font='900 34px system-ui, sans-serif';
+  g.fillText('빈 틈(갭)', 1296, 76);
+  g.font='900 36px system-ui, sans-serif';
+  g.fillText('2.07 mm', 1296, 120);
+  g.strokeStyle='#c05600'; g.fillStyle='#c05600'; g.lineWidth=5;
+  g.beginPath(); g.moveTo(1296,132); g.lineTo(1296,186); g.stroke();
+  g.beginPath(); g.moveTo(1296,197); g.lineTo(1283,177); g.lineTo(1309,177); g.closePath(); g.fill();
+
+  g.textAlign='left';
+  g.fillStyle='#14243a'; g.font='800 34px system-ui, sans-serif';
+  g.fillText('기준 눈금', 470, 392);
+  g.font='900 38px system-ui, sans-serif';
+  g.fillText('2.00 mm', 470, 436);
+
+  g.textAlign='center';
+  g.fillStyle='#14243a'; g.font='900 54px system-ui, sans-serif';
+  g.fillText('기준 블록 38.00 mm', 795, 548);
+
+  g.font='800 30px system-ui, sans-serif'; g.fillStyle='#3b5673';
+  g.fillText('◀ 왼쪽 벽에 블록을 밀착', 560, 792);
+  g.fillStyle='#8a4b12';
+  g.fillText('맞은편 벽 ▶', 1275, 792);
+  return c;
+}
+function loadSample(){
+  try{
+    var c=makeSampleCanvas();
+    var url=c.toDataURL('image/png');
+    var img=new Image();
+    img.onload=function(){ setImage(img, '테스트용 가상 사진', true, '실제 정답은 '+SAMPLE_ANSWER+'입니다. R1부터 찍어 보세요 (또는 🪄 자동으로 점 잡기).'); };
+    img.onerror=function(){ setStatus('테스트용 사진을 만들지 못했습니다.'); };
+    img.src=url;
+  }catch(e){ setStatus('테스트용 사진을 만들지 못했습니다.'); }
+}
+sampleBtn.addEventListener('click', loadSample);
+
+/* ---------- auto edge detection (experimental) ---------- */
+function autoDetect(){
+  if(!state.img){ setStatus('먼저 사진을 불러와 주세요.'); return; }
+  try{
+    var W=state.imgW, H=state.imgH;
+    var MAXA=2000;
+    var k=W>MAXA?MAXA/W:1;
+    var aw=Math.max(16, Math.round(W*k)), ah=Math.max(16, Math.round(H*k));
+    var oc=document.createElement('canvas'); oc.width=aw; oc.height=ah;
+    var og=oc.getContext('2d', {willReadFrequently:true});
+    og.fillStyle='#ffffff'; og.fillRect(0,0,aw,ah);
+    og.drawImage(state.img, 0,0,aw,ah);
+    var data=og.getImageData(0,0,aw,ah).data;
+    var lum=new Float32Array(aw*ah);
+    for(var i=0,p=0;i<lum.length;i++,p+=4){ lum[i]=0.299*data[p]+0.587*data[p+1]+0.114*data[p+2]; }
+
+    var rowStep=Math.max(2, Math.round(ah/220));
+    var minPersistPx=Math.max(80, ah*0.09);
+    var minRows=Math.max(4, Math.round(minPersistPx/rowStep));
+
+    function rowEdges(y){
+      var base=y*aw;
+      var d=new Float32Array(aw-1);
+      var maxAbs=0;
+      for(var x=0;x<aw-1;x++){ d[x]=lum[base+x+1]-lum[base+x]; var a=Math.abs(d[x]); if(a>maxAbs) maxAbs=a; }
+      var th=Math.max(6, maxAbs*0.12);
+      var trans=[];
+      var x=0;
+      while(x<aw-1){
+        if(Math.abs(d[x])>th){
+          var a=x, b=x; x++;
+          while(x<aw-1 && Math.abs(d[x])>th){ b=x; x++; }
+          if(b-a > aw*0.12) continue;
+          var s0=Math.max(0,a-2), s1=Math.min(aw-1,b+3);
+          var hi=-1e9, lo=1e9;
+          for(var q=s0;q<=s1;q++){ var v=lum[base+q]; if(v>hi)hi=v; if(v<lo)lo=v; }
+          if(hi-lo<35) continue;
+          var strength=hi-lo;
+          var mid=(hi+lo)/2;
+          var eps=2.0;
+          for(var q2=a;q2<=b;q2++){
+            var l0=lum[base+q2], l1=lum[base+q2+1];
+            if(l0===l1) continue;
+            if(l0>=mid && l1<mid){
+              var pos;
+              if(l0<hi-eps){ pos=q2 + clamp((l0-lo)/(hi-lo),0,1); }
+              else if(l1>lo+eps){ pos=(q2+1) + clamp((l1-lo)/(hi-lo),0,1); }
+              else pos=q2+1;
+              trans.push({x:pos, dir:-1, strength:strength});
+            } else if(l0<mid && l1>=mid){
+              var pos2;
+              if(l1<hi-eps){ pos2=(q2+1) + clamp((l1-lo)/(hi-lo),0,1); }
+              else if(l0>lo+eps){ pos2=(q2+1) - clamp((l0-lo)/(hi-lo),0,1); }
+              else pos2=q2+1;
+              trans.push({x:pos2, dir:1, strength:strength});
+            }
+          }
+        } else x++;
+      }
+      // merge adjacent opposite transitions (thin lines) into one centered edge
+      var maxLineW=Math.max(6, Math.round(aw*0.012));
+      var edges=[];
+      var ti=0;
+      while(ti<trans.length){
+        var t=trans[ti];
+        if(ti+1<trans.length && trans[ti+1].dir!==t.dir && (trans[ti+1].x-t.x)<=maxLineW){
+          edges.push({x:(t.x+trans[ti+1].x)/2, strength:Math.max(t.strength, trans[ti+1].strength)});
+          ti+=2;
+        } else {
+          edges.push({x:t.x, strength:t.strength});
+          ti++;
+        }
+      }
+      return edges;
+    }
+
+    // collect edges over sampled rows and measure vertical persistence
+    var rows=[]; var counts=new Map();
+    for(var y=rowStep; y<ah-rowStep; y+=rowStep){
+      var es=rowEdges(y);
+      rows.push({y:y, edges:es});
+      for(var e=0;e<es.length;e++){
+        var bkt=Math.round(es[e].x);
+        var st=counts.get(bkt);
+        if(!st){ st={n:0, sx:0}; counts.set(bkt, st); }
+        st.n++; st.sx+=es[e].x;
+      }
+    }
+    // group persistent buckets (adjacent within 2 px)
+    var buckets=Array.from(counts.keys()).sort(function(a,b){return a-b;});
+    var groups=[];
+    var cur=null;
+    for(var bi=0;bi<buckets.length;bi++){
+      var bk=buckets[bi], stt=counts.get(bk);
+      if(!stt || stt.n<minRows) continue;
+      if(!cur || bk-cur.last>2){ cur={sx:0, n:0, last:bk}; groups.push(cur); }
+      cur.sx+=stt.sx; cur.n+=stt.n; cur.last=bk;
+    }
+    var persist=groups.map(function(g){ return {x:g.sx/g.n, w:g.n}; });
+    if(persist.length<4){ setStatus('자동 감지 실패: 뚜렷한 세로 경계를 찾지 못했습니다. 직접 점을 찍어 주세요.'); return; }
+
+    // choose representative row containing the most persistent edges
+    var bestRow=null, bestHit=-1, bestDist=1e9;
+    for(var ri=0;ri<rows.length;ri++){
+      var r=rows[ri], hit=0;
+      var used={};
+      for(var pi=0;pi<persist.length;pi++){
+        for(var ei=0;ei<r.edges.length;ei++){
+          if(Math.abs(r.edges[ei].x-persist[pi].x)<=1.5 && !used[pi]){ used[pi]=true; hit++; break; }
+        }
+      }
+      var distFromMid=Math.abs(r.y-ah/2);
+      if(hit>bestHit || (hit===bestHit && distFromMid<bestDist)){ bestHit=hit; bestDist=distFromMid; bestRow=r; }
+    }
+    if(!bestRow||bestHit<4){ setStatus('자동 감지 실패: 경계가 겹치는 행을 찾지 못했습니다. 직접 점을 찍어 주세요.'); return; }
+
+    // features on representative row
+    var base=bestRow.y*aw;
+    var L=function(x){ x=clamp(Math.round(x),0,aw-1); return lum[base+x]; };
+    var off=Math.max(4, Math.round(aw*0.006));
+    var edgesP=persist.slice().sort(function(a,b){return a.x-b.x;});
+    for(var fi=0;fi<edgesP.length;fi++){
+      var ep=edgesP[fi];
+      var cxv=clamp(ep.x,0,aw-1);
+      var center=(function(){ var c=Math.round(cxv); var lo=c-1<0?c:c-1, hi=c+1>aw-1?c:c+1; return (L(lo)+L(c)+L(hi))/3; })();
+      var left=L(ep.x-off), right=L(ep.x+off);
+      ep.center=center; ep.left=left; ep.right=right;
+      ep.thinDark=(center<125 && left>170 && right>170);
+      ep.present=(function(){
+        var hit=false;
+        for(var ii=0;ii<bestRow.edges.length;ii++){ if(Math.abs(bestRow.edges[ii].x-ep.x)<=1.5){ hit=true; break; } }
+        return hit;
+      })();
+    }
+    var cand=edgesP.filter(function(e){ return e.present; });
+    function bandMean(x0,x1){
+      var a=Math.round(x0)+off, b=Math.round(x1)-off;
+      if(b<=a) return 0;
+      if(b-a>400){ // sample coarsely for wide bands
+        var step=Math.max(1, Math.floor((b-a)/200));
+        var s=0,c=0; for(var x=a;x<=b;x+=step){ s+=L(x); c++; }
+        return s/Math.max(1,c);
+      }
+      var sum=0; for(var x2=a;x2<=b;x2++) sum+=L(x2);
+      return sum/(b-a+1);
+    }
+    var bestQ=null, bestErr=1e9, bestRef=0;
+    var win=Math.max(0.6, 6*state.tolMm);
+    for(var i1=0;i1<cand.length;i1++){
+      for(var j1=i1+1;j1<cand.length;j1++){
+        if(!cand[i1].thinDark || !cand[j1].thinDark) continue;
+        var refPx=cand[j1].x-cand[i1].x;
+        if(refPx<10) continue;
+        if(bandMean(cand[i1].x, cand[j1].x)<165) continue;
+        for(var k1=j1+1;k1<cand.length;k1++){
+          for(var l1=k1+1;l1<cand.length;l1++){
+            var gapPx=cand[l1].x-cand[k1].x;
+            if(gapPx<2) continue;
+            if(gapPx>aw*0.4) continue;
+            if(bandMean(cand[k1].x, cand[l1].x)<175) continue;
+            var total=state.blockMm + gapPx*state.refMm/refPx;
+            var err=Math.abs(total-state.targetMm);
+            if(err>win) continue;
+            if(err<bestErr-1e-6 || (Math.abs(err-bestErr)<=1e-6 && refPx>bestRef)){
+              bestErr=err; bestRef=refPx;
+              bestQ=[cand[i1].x, cand[j1].x, cand[k1].x, cand[l1].x];
+            }
+          }
+        }
+      }
+    }
+    if(!bestQ){ setStatus('자동 감지 실패: 기준 눈금과 빈 틈 조합을 찾지 못했습니다. 직접 점을 찍어 주세요.'); return; }
+    var yOrig=(bestRow.y+0.5)/k;
+    state.pts=[{x:bestQ[0]/k, y:yOrig}, {x:bestQ[1]/k, y:yOrig}, {x:bestQ[2]/k, y:yOrig}, {x:bestQ[3]/k, y:yOrig}];
+    state.history=[0,1,2,3];
+    state.active=3;
+    state.lastVerdict=null;
+    updateAll();
+    var r2=state.lastRes;
+    setStatus('🪄 자동으로 점을 잡았습니다. 결과 '+(r2?r2.totalMm.toFixed(2)+' mm ('+(r2.ok?'OK':'NG')+')':'—')+'. 필요하면 루페·미세 이동으로 다듬으세요.');
+  }catch(err){
+    setStatus('자동 감지 중 문제가 생겼습니다. 직접 점을 찍어 주세요.');
+  }
+}
+autoBtn.addEventListener('click', autoDetect);
+
+/* ---------- controls ---------- */
+presetsBox.addEventListener('click', function(e){
+  var b=e.target.closest?e.target.closest('button[data-preset]'):null;
+  if(!b) return;
+  var p=b.getAttribute('data-preset');
+  if(p==='40'){ blockMmIn.value='38.00'; targetMmIn.value='40.00'; readSettingsInputs(); setStatus('프리셋: 40mm 기본 (블록 38.00 mm, 목표 40.00 mm)'); }
+  else if(p==='100'){ blockMmIn.value='98.00'; targetMmIn.value='100.00'; readSettingsInputs(); setStatus('프리셋: 100mm (블록 98.00 mm, 목표 100.00 mm)'); }
+  else { blockMmIn.focus(); try{ blockMmIn.select(); }catch(err){} setStatus('기준 블록 길이를 직접 입력하세요.'); }
+});
+modeSeg.addEventListener('click', function(e){
+  var b=e.target.closest?e.target.closest('button[data-mode]'):null;
+  if(!b) return;
+  state.mode=b.getAttribute('data-mode');
+  saveSettings(); renderSettingsUI(); updateResult(); updateStepHint();
+  setStatus(state.mode==='x'?'측정 모드: 수평(X축) 거리 (가로 차이만 계산)':'측정 모드: 두 점 직선 거리');
+});
+[blockMmIn, refMmIn, targetMmIn, tolMmIn].forEach(function(inp){
+  inp.addEventListener('input', readSettingsInputs);
+  inp.addEventListener('change', function(){
+    var v=parseFloat(String(inp.value).replace(',','.'));
+    if(isFinite(v)) inp.value=v.toFixed(2);
+    readSettingsInputs();
+  });
+});
+memoIn.addEventListener('input', readSettingsInputs);
+
+zoomSlider.addEventListener('input', function(){
+  if(!state.img){ return; }
+  state.zoom=parseFloat(zoomSlider.value);
+  zoomVal.textContent=state.zoom.toFixed(1)+'x';
+  if(state.zoom>1){
+    var p=state.pts[state.active];
+    if(p){ state.cx=p.x; state.cy=p.y; }
+  }
+  clampCenter(); drawStage();
+});
+fitBtn.addEventListener('click', function(){
+  if(!state.img){ setStatus('먼저 사진을 불러와 주세요.'); return; }
+  state.zoom=1; state.cx=state.imgW/2; state.cy=state.imgH/2;
+  zoomSlider.value='1'; zoomVal.textContent='1.0x';
+  clampCenter(); drawStage();
+  setStatus('사진 전체가 보이게 맞췄습니다.');
+});
+focusBtn.addEventListener('click', function(){
+  if(!state.img){ setStatus('먼저 사진을 불러와 주세요.'); return; }
+  var p=state.pts[state.active];
+  state.zoom=3;
+  if(p){ state.cx=p.x; state.cy=p.y; }
+  zoomSlider.value='3'; zoomVal.textContent='3.0x';
+  clampCenter(); drawStage();
+  setStatus((p?LABELS[state.active]+' 점':'사진 가운데')+' 주변을 3배로 확대했습니다. 화살표로 미세 이동하세요.');
+});
+panBtn.addEventListener('click', function(){
+  if(!state.img){ setStatus('먼저 사진을 불러와 주세요.'); return; }
+  state.panMode=!state.panMode;
+  panBtn.classList.toggle('on', state.panMode);
+  panBtn.setAttribute('aria-pressed', state.panMode?'true':'false');
+  panBtn.textContent=state.panMode?'✋ 이동 모드 켜짐':'✋ 이동 모드';
+  if(state.panMode) panBtn.style.background='#dbeaff';
+  else panBtn.style.background='';
+  stage.classList.toggle('panning', state.panMode);
+  setStatus(state.panMode?'이동 모드: 손가락으로 사진을 끌어 옮깁니다. (점 찍기는 꺼짐)':'점 찍기 모드: 사진을 누르면 점이 찍힙니다.');
+});
+chips.addEventListener('click', function(e){
+  var el=e.target.closest?e.target.closest('.chip'):null;
+  if(!el) return;
+  var i=+el.getAttribute('data-idx');
+  state.active=i;
+  if(state.pts[i]&&state.zoom>1){ state.cx=state.pts[i].x; state.cy=state.pts[i].y; clampCenter(); }
+  updateAll();
+});
+stepSeg.addEventListener('click', function(e){
+  var b=e.target.closest?e.target.closest('button[data-step]'):null;
+  if(!b) return;
+  state.step=parseFloat(b.getAttribute('data-step'));
+  var btns=stepSeg.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i]===b);
+  setStatus('미세 이동 단위: '+state.step+' px');
+});
+dpad.querySelectorAll('button[data-dir]').forEach(function(btn){
+  var dir=btn.getAttribute('data-dir'), t1=null, t2=null;
+  function stop(){ if(t1){clearTimeout(t1);t1=null;} if(t2){clearInterval(t2);t2=null;} }
+  btn.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    nudgeDir(dir);
+    t1=setTimeout(function(){ t2=setInterval(function(){ nudgeDir(dir); },70); },420);
+  });
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointercancel', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nudgeDir(dir); } });
+});
+redoBtn.addEventListener('click', function(){
+  if(!state.img){ setStatus('먼저 사진을 불러와 주세요.'); return; }
+  var i=state.active;
+  if(!state.pts[i]){ setStatus(LABELS[i]+' 점은 아직 없습니다. 사진을 눌러 찍으세요.'); return; }
+  state.pts[i]=null;
+  state.history=state.history.filter(function(x){ return x!==i; });
+  state.lastVerdict=null;
+  updateAll();
+  setStatus(LABELS[i]+' 점을 지웠습니다. 사진에서 다시 찍어 주세요.');
+});
+undoBtn.addEventListener('click', function(){
+  if(!state.history.length){ setStatus('되돌릴 점이 없습니다.'); return; }
+  var idx=state.history.pop();
+  state.pts[idx]=null;
+  state.active=idx;
+  state.lastVerdict=null;
+  updateAll();
+  setStatus(LABELS[idx]+' 점을 되돌렸습니다.');
+});
+resetPtsBtn.addEventListener('click', function(){
+  if(!state.img){ setStatus('먼저 사진을 불러와 주세요.'); return; }
+  resetPoints();
+  updateAll();
+  setStatus('점을 모두 지웠습니다. R1부터 다시 찍어 주세요.');
+});
+
+/* ---------- evidence export ---------- */
+function dataURLToBlob(dataUrl){
+  var parts=dataUrl.split(',');
+  var mime=/:(.*?);/.exec(parts[0])[1];
+  var bstr=atob(parts[1]);
+  var len=bstr.length;
+  var u8=new Uint8Array(len);
+  for(var i=0;i<len;i++) u8[i]=bstr.charCodeAt(i);
+  return new Blob([u8], {type:mime});
+}
+function triggerDownload(blob, filename){
+  try{
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=filename; a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ try{ a.remove(); URL.revokeObjectURL(url); }catch(e){} }, 5000);
+    return true;
+  }catch(e){ setStatus('파일을 저장하지 못했습니다. 브라우저 설정을 확인해 주세요.'); return false; }
+}
+
+function downloadEvidencePNG(){
+  var res=state.lastRes;
+  if(!res||!state.img){ setStatus('먼저 측정을 완성해 주세요.'); return; }
+  try{
+    var maxW=1600;
+    var k=Math.min(1, maxW/state.imgW);
+    var W=Math.max(320, Math.round(state.imgW*k)), H=Math.max(180, Math.round(state.imgH*k));
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var g=c.getContext('2d');
+    g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+    g.drawImage(state.img, 0,0,W,H);
+    var u=W/1600;
+    var pts=state.pts.map(function(p){ return {x:p.x*k, y:p.y*k}; });
+    // lines + markers
+    function seg(a,b,color){
+      g.lineCap='round';
+      g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=Math.max(3,8*u);
+      g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+      g.strokeStyle=color; g.lineWidth=Math.max(2,4.5*u);
+      g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x,b.y); g.stroke();
+      g.lineCap='butt';
+    }
+    seg(pts[0],pts[1],'#1c7ed6');
+    seg(pts[2],pts[3],'#f76707');
+    for(var i=0;i<4;i++){
+      var p=pts[i];
+      g.beginPath(); g.arc(p.x,p.y,Math.max(5,12*u),0,Math.PI*2);
+      g.fillStyle=COLORS[i]; g.fill();
+      g.lineWidth=Math.max(2,3*u); g.strokeStyle='#ffffff'; g.stroke();
+      g.font='900 '+Math.max(10,Math.round(20*u))+'px system-ui, sans-serif';
+      var tw=g.measureText(LABELS[i]).width;
+      var pw=tw+16*u, ph=30*u;
+      var lx=p.x+16*u, ly=p.y-42*u;
+      if(lx+pw>W-4) lx=p.x-16*u-pw;
+      if(lx<4) lx=4;
+      if(ly<4) ly=p.y+18*u;
+      roundRectPath(g,lx,ly,pw,ph,6*u);
+      g.fillStyle='rgba(13,27,46,.9)'; g.fill();
+      g.fillStyle='#ffffff'; g.textAlign='left'; g.textBaseline='middle';
+      g.fillText(LABELS[i], lx+8*u, ly+ph/2+1);
+    }
+    // bottom info bar
+    var barH=Math.round(210*u);
+    var by=H-barH;
+    g.fillStyle='rgba(255,255,255,.96)'; g.fillRect(0,by,W,barH);
+    g.fillStyle='#12263f'; g.fillRect(0,by,W,Math.max(3,6*u));
+    var pad=Math.max(8,26*u);
+    g.textAlign='left'; g.textBaseline='alphabetic';
+    g.fillStyle='#12263f'; g.font='900 '+Math.max(14,Math.round(44*u))+'px system-ui, sans-serif';
+    g.fillText('전체 내폭 '+res.totalMm.toFixed(2)+' mm', pad, by+62*u);
+    g.fillStyle='#2b4259'; g.font='800 '+Math.max(11,Math.round(28*u))+'px system-ui, sans-serif';
+    g.fillText('기준 블록 '+state.blockMm.toFixed(2)+' mm + 빈 틈 '+res.gapMm.toFixed(2)+' mm = '+res.totalMm.toFixed(2)+' mm', pad, by+102*u);
+    g.font='700 '+Math.max(10,Math.round(24*u))+'px system-ui, sans-serif';
+    g.fillText('목표 '+state.targetMm.toFixed(2)+' ±'+state.tolMm.toFixed(2)+' mm · 편차 '+fmtSigned(res.dev)+' mm · '+res.pxPerMm.toFixed(2)+' px/mm · 1px='+res.umPerPx.toFixed(1)+' µm', pad, by+140*u);
+    var subLine=(state.memo?('메모: '+state.memo+' · '):'')+fmtDateTime(Date.now())+' · '+(state.mode==='x'?'수평(X축) 거리':'직선 거리');
+    g.fillText(subLine, pad, by+178*u);
+    // verdict stamp (right)
+    var sw=Math.max(90, 330*u), sh=Math.max(56, 150*u);
+    var sx=W-sw-Math.max(8,24*u), sy=by+Math.max(8,26*u);
+    g.save();
+    g.translate(sx+sw/2, sy+sh/2);
+    g.rotate(-4*Math.PI/180);
+    roundRectPath(g,-sw/2,-sh/2,sw,sh,18*u);
+    g.fillStyle=res.ok?'#0b8a4a':'#d62828'; g.fill();
+    g.lineWidth=Math.max(2,5*u); g.strokeStyle='#ffffff'; g.stroke();
+    g.fillStyle='#ffffff'; g.textAlign='center'; g.textBaseline='middle';
+    g.font='900 '+Math.max(20,Math.round(84*u))+'px system-ui, sans-serif';
+    g.fillText(res.ok?'OK':'NG', 0, -4*u);
+    g.font='800 '+Math.max(10,Math.round(24*u))+'px system-ui, sans-serif';
+    g.fillText(fmtSigned(res.dev)+' mm', 0, 46*u);
+    g.restore();
+    var dataUrl=c.toDataURL('image/png');
+    var blob=dataURLToBlob(dataUrl);
+    if(triggerDownload(blob, '갭게이지_증빙_'+fileStamp()+'.png')) setStatus('증빙 사진(PNG)을 저장했습니다.');
+  }catch(e){
+    setStatus('증빙 사진을 만들지 못했습니다.');
+  }
+}
+function downloadCSV(){
+  if(!state.records.length){ setStatus('내려받을 기록이 없습니다. 먼저 결과를 기록해 주세요.'); return; }
+  try{
+    var head=['번호','측정일시','메모','기준블록(mm)','기준눈금(mm)','목표내폭(mm)','허용공차(±mm)','측정모드','기준픽셀(px)','틈픽셀(px)','빈틈(mm)','전체내폭(mm)','편차(mm)','판정'];
+    function q(v){
+      v=String(v);
+      return /[",\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+    }
+    var lines=[head.map(q).join(',')];
+    for(var i=0;i<state.records.length;i++){
+      var r=state.records[i];
+      lines.push([
+        r.id, fmtDateTime(r.ts), r.memo||'', (+r.blockMm).toFixed(2), (+r.refMm).toFixed(2), (+r.targetMm).toFixed(2), (+r.tolMm).toFixed(2),
+        r.mode==='x'?'수평(X축) 거리':'직선 거리', (+r.refPx).toFixed(2), (+r.gapPx).toFixed(2),
+        (+r.gapMm).toFixed(2), (+r.totalMm).toFixed(2), fmtSigned(r.dev), r.ok?'OK':'NG'
+      ].map(q).join(','));
+    }
+    var csv='\uFEFF'+lines.join('\r\n')+'\r\n';
+    var blob=new Blob([csv], {type:'text/csv;charset=utf-8'});
+    if(triggerDownload(blob, '갭게이지_측정기록_'+fileStamp()+'.csv')) setStatus('엑셀용 CSV를 저장했습니다. (한글 깨짐 방지 BOM 포함)');
+  }catch(e){ setStatus('CSV를 만들지 못했습니다.'); }
+}
+
+/* ---------- records ---------- */
+function nextRecordId(){
+  var mx=0;
+  for(var i=0;i<state.records.length;i++){ if(state.records[i].id>mx) mx=state.records[i].id; }
+  return mx+1;
+}
+function saveRecord(){
+  var res=state.lastRes;
+  if(!res){ setStatus('먼저 4개의 점을 찍어 측정을 완성해 주세요.'); return; }
+  var rec={
+    id:nextRecordId(), ts:Date.now(), memo:state.memo.trim(),
+    blockMm:state.blockMm, refMm:state.refMm, targetMm:state.targetMm, tolMm:state.tolMm, mode:state.mode,
+    refPx:res.refPx, gapPx:res.gapPx, gapMm:res.gapMm, totalMm:res.totalMm, dev:res.dev, ok:res.ok
+  };
+  state.records.push(rec);
+  saveRecords(); updateRecordsUI();
+  setStatus('기록 #'+rec.id+'을 저장했습니다. ('+(rec.ok?'OK':'NG')+' · '+rec.totalMm.toFixed(2)+' mm)');
+}
+function buildRecNode(r){
+  var wrap=document.createElement('div');
+  wrap.className='rec '+(r.ok?'ok':'ng');
+  var top=document.createElement('div'); top.className='rec-top';
+  var no=document.createElement('span'); no.className='rec-no'; no.textContent='#'+r.id;
+  var tm=document.createElement('span'); tm.className='rec-time'; tm.textContent=fmtDateTime(r.ts);
+  var bd=document.createElement('span'); bd.className='rec-badge '+(r.ok?'ok':'ng'); bd.textContent=r.ok?'OK':'NG';
+  top.appendChild(no); top.appendChild(tm); top.appendChild(bd);
+  wrap.appendChild(top);
+  var memo=document.createElement('div'); memo.className='rec-memo';
+  memo.textContent=(r.memo&&r.memo.length)?('메모: '+r.memo):'메모: —';
+  wrap.appendChild(memo);
+  var vals=document.createElement('div'); vals.className='rec-vals';
+  vals.innerHTML='블록 '+(+r.blockMm).toFixed(2)+' · 틈 '+(+r.gapMm).toFixed(2)+' · <b>총폭 '+(+r.totalMm).toFixed(2)+' mm</b> · 편차 '+fmtSigned(r.dev);
+  wrap.appendChild(vals);
+  var sub=document.createElement('div'); sub.className='rec-sub';
+  sub.textContent='목표 '+(+r.targetMm).toFixed(2)+' ±'+(+r.tolMm).toFixed(2)+' mm · '+(r.mode==='x'?'수평(X축)':'직선')+' · '+((+r.refPx)/(+r.refMm)).toFixed(2)+' px/mm';
+  wrap.appendChild(sub);
+  return wrap;
+}
+function updateRecordsUI(){
+  var recs=state.records, n=recs.length;
+  var okN=0; for(var i=0;i<n;i++){ if(recs[i].ok) okN++; }
+  stCount.textContent=String(n); stOk.textContent=String(okN); stNg.textContent=String(n-okN);
+  if(n){
+    var sum=0, mn=Infinity, mx=-Infinity;
+    for(var j=0;j<n;j++){ var t=+recs[j].totalMm; sum+=t; if(t<mn)mn=t; if(t>mx)mx=t; }
+    stAvg.textContent=(sum/n).toFixed(2)+' mm';
+    stMin.textContent=mn.toFixed(2)+' mm';
+    stMax.textContent=mx.toFixed(2)+' mm';
+  } else {
+    stAvg.textContent='—'; stMin.textContent='—'; stMax.textContent='—';
+  }
+  recordsList.textContent='';
+  if(!n){
+    recordsEmpty.hidden=false; deleteConfirm.hidden=true;
+  } else {
+    recordsEmpty.hidden=true;
+    for(var k=n-1;k>=0;k--){ recordsList.appendChild(buildRecNode(recs[k])); }
+  }
+}
+
+saveRecordBtn.addEventListener('click', saveRecord);
+savePngBtn.addEventListener('click', downloadEvidencePNG);
+csvBtn.addEventListener('click', downloadCSV);
+deleteAllBtn.addEventListener('click', function(){
+  if(!state.records.length){ setStatus('삭제할 기록이 없습니다.'); return; }
+  deleteConfirm.hidden=false;
+  setStatus('정말 삭제할지 한 번 더 확인해 주세요.');
+});
+deleteNo.addEventListener('click', function(){
+  deleteConfirm.hidden=true;
+  setStatus('기록 삭제를 취소했습니다.');
+});
+deleteYes.addEventListener('click', function(){
+  state.records=[];
+  saveRecords(); updateRecordsUI();
+  deleteConfirm.hidden=true;
+  setStatus('기록을 모두 삭제했습니다.');
+});
+
+/* ---------- init ---------- */
+function applySettingsToInputs(){
+  blockMmIn.value=state.blockMm.toFixed(2);
+  refMmIn.value=state.refMm.toFixed(2);
+  targetMmIn.value=state.targetMm.toFixed(2);
+  tolMmIn.value=state.tolMm.toFixed(2);
+  memoIn.value=state.memo||'';
+}
+function init(){
+  loadSettings();
+  loadRecords();
+  applySettingsToInputs();
+  renderSettingsUI();
+  updateRecordsUI();
+  updateAll();
+  syncStage();
+  if(window.ResizeObserver){ try{ new ResizeObserver(function(){ syncStage(); }).observe(stageWrap); }catch(e){} }
+  window.addEventListener('resize', function(){ adjustStageHeight(); syncStage(); });
+  if(window.requestAnimationFrame){ requestAnimationFrame(syncStage); }
+}
+init();
+
+})();
+</script>
+</body>
+</html>
